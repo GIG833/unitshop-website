@@ -285,6 +285,7 @@ export function Storefront({
               </div>
               <p>{t.featuredIntro}</p>
             </div>
+            {cart.storageError && <p className="cart-inline-warning" role="alert">{t.cartStorageError}</p>}
             <div className="filters" role="group" aria-label={t.filter}>
               {categories.map((category) => (
                 <button
