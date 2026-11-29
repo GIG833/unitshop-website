@@ -85,7 +85,7 @@ export function AddToCart({
       >
         {feedback}
       </p>
-      {cart.storageError && <p className="cart-storage-warning" role="alert">{t.cartStorageError}</p>}
+      {cart.storageError && !isCard && <p className="cart-storage-warning" role="alert">{t.cartStorageError}</p>}
     </div>
   );
 }
