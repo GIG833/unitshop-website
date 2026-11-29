@@ -1,25 +1,36 @@
 "use client";
+
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { loadPublicProduct } from "@/features/catalog/public-client";
 import { useCart } from "@/features/cart/use-cart";
 import { dictionaries, type Locale } from "@/lib/i18n/dictionaries";
+
+type AddStatus = "idle" | "adding" | "added" | "unavailable" | "error" | "limit";
+
 export function AddToCart({
   productId,
   locale,
+  variant = "detail",
 }: {
   productId: number;
   locale: Locale;
+  variant?: "detail" | "card";
 }) {
   const cart = useCart();
-  const [status, setStatus] = useState<
-    "idle" | "adding" | "added" | "unavailable" | "error" | "limit"
-  >("idle");
+  const [status, setStatus] = useState<AddStatus>("idle");
+  // Guard against double taps before React has committed the loading state.
+  const inFlight = useRef(false);
   const t = dictionaries[locale];
+  const isCard = variant === "card";
+
   async function add() {
-    if (status === "adding") return;
+    if (inFlight.current || !cart.ready) return;
+    inFlight.current = true;
     setStatus("adding");
     try {
+      // Always verify against the current public catalogue. Stale cards must not
+      // add products that have since been deactivated.
       const product = await loadPublicProduct(String(productId));
       if (!product) {
         setStatus("unavailable");
@@ -34,36 +45,47 @@ export function AddToCart({
       setStatus("added");
     } catch {
       setStatus("error");
+    } finally {
+      inFlight.current = false;
     }
   }
+
+  const feedback =
+    status === "added"
+      ? t.cartAdded
+      : status === "error"
+        ? t.cartError
+        : status === "unavailable"
+          ? t.cartUnavailable
+          : status === "limit"
+            ? t.cartLimit
+            : "";
+
   return (
-    <div className="cart-actions">
+    <div className={isCard ? "quick-cart-actions" : "cart-actions"}>
       <button
-        className="button-primary"
+        type="button"
+        className={isCard ? "quick-add-button" : "button-primary"}
         disabled={!cart.ready || status === "adding"}
-        onClick={add}
+        onClick={() => void add()}
+        aria-label={t.addToCart}
       >
+        {isCard && <span aria-hidden="true" className="quick-add-icon">＋</span>}
         {status === "adding" ? t.cartChecking : t.addToCart}
       </button>
-      <Link className="text-link" href={`/cart?lang=${locale}`}>
-        {t.viewCart}
-      </Link>
+      {!isCard && (
+        <Link className="text-link" href={`/cart?lang=${locale}`}>
+          {t.viewCart}
+        </Link>
+      )}
       <p
-        role={
-          status === "error" || status === "unavailable" ? "alert" : "status"
-        }
+        className={isCard ? "quick-cart-feedback" : "cart-feedback"}
+        role={status === "error" || status === "unavailable" || status === "limit" ? "alert" : "status"}
+        aria-live="polite"
       >
-        {status === "added"
-          ? t.cartAdded
-          : status === "error"
-            ? t.cartError
-            : status === "unavailable"
-              ? t.cartUnavailable
-              : status === "limit"
-                ? t.cartLimit
-                : ""}
+        {feedback}
       </p>
-      {cart.storageError && <p role="alert">{t.cartStorageError}</p>}
+      {cart.storageError && <p className="cart-storage-warning" role="alert">{t.cartStorageError}</p>}
     </div>
   );
 }
