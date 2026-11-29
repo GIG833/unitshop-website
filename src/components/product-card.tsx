@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { AddToCart } from "./add-to-cart";
 import {
   formatPrice,
   localizedText,
@@ -64,6 +65,7 @@ export function ProductCard({
           <span className="product-card-cta">{detailsLabel}</span>
         </div>
       </Link>
+      <AddToCart productId={product.id} locale={locale} variant="card" />
     </article>
   );
 }
