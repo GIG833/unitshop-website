@@ -12,10 +12,12 @@ export function AddToCart({
   productId,
   locale,
   variant = "detail",
+  productName,
 }: {
   productId: number;
   locale: Locale;
   variant?: "detail" | "card";
+  productName?: string;
 }) {
   const cart = useCart();
   const [status, setStatus] = useState<AddStatus>("idle");
@@ -68,7 +70,7 @@ export function AddToCart({
         className={isCard ? "quick-add-button" : "button-primary"}
         disabled={!cart.ready || status === "adding"}
         onClick={() => void add()}
-        aria-label={t.addToCart}
+        aria-label={isCard && productName ? `${t.addToCart}: ${productName}` : t.addToCart}
       >
         {isCard && <span aria-hidden="true" className="quick-add-icon">＋</span>}
         {status === "adding" ? t.cartChecking : t.addToCart}
