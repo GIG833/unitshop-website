@@ -8,6 +8,7 @@ import {
   type Catalog,
 } from "@/features/catalog/data";
 import { ProductCard } from "./product-card";
+import { useCart } from "@/features/cart/use-cart";
 import { PromotionBanners } from "./promotion-banners";
 import { categoryPresentationIndex, categoryIconPath } from "@/features/catalog/category-presentation";
 import { dictionaries, type Locale } from "@/lib/i18n/dictionaries";
@@ -35,6 +36,8 @@ export function Storefront({
   const [menuOpen, setMenuOpen] = useState(false);
   const [filter, setFilter] = useState<number | "all" | "mifi">("mifi");
   const t = dictionaries[locale];
+  const cart = useCart();
+  const cartCount = cart.ready ? cart.entries.reduce((count, item) => count + item.quantity, 0) : 0;
   const telegram = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
   const [catalog, setCatalog] = useState<Catalog>({
     categories: [],
@@ -100,13 +103,19 @@ export function Storefront({
           </nav>
           <div className="header-actions">
             <Link className="cart-nav account-shortcut" href={`/my-orders?lang=${locale}`}>{locale === "my" ? "ကျွန်ုပ်၏ အော်ဒါများ" : "My Orders"}</Link>
-            <Link className="cart-nav cart-shortcut" href={`/cart?lang=${locale}`} aria-label={t.cartTitle} title={t.cartTitle}>
+            <Link className="cart-nav cart-shortcut" href={`/cart?lang=${locale}`} aria-label={t.cartTitle} aria-describedby={cartCount > 0 ? "storefront-cart-count-label" : undefined} title={t.cartTitle}>
               <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 4h2l2 11h12l2-8H6" />
                 <circle cx="9" cy="20" r="1" />
                 <circle cx="18" cy="20" r="1" />
               </svg>
               <span className="cart-shortcut-text">{t.cartTitle}</span>
+              {cartCount > 0 && (
+                <>
+                  <span className="cart-count" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span>
+                  <span className="sr-only" id="storefront-cart-count-label">{t.cartQuantity}: {cartCount}</span>
+                </>
+              )}
             </Link>
             <div
               className="language-switch"
@@ -276,6 +285,7 @@ export function Storefront({
               </div>
               <p>{t.featuredIntro}</p>
             </div>
+            {cart.storageError && <p className="cart-inline-warning" role="alert">{t.cartStorageError}</p>}
             <div className="filters" role="group" aria-label={t.filter}>
               {categories.map((category) => (
                 <button
