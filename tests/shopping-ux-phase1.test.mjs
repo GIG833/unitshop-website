@@ -55,3 +55,9 @@ test("detail page retains its verified add and provides an accessible mobile sti
     assert.ok(dictionaries[locale].cartUnavailable.length > 0);
   }
 });
+
+test("storage failures surface once above the catalogue rather than 40 times in product cards", () => {
+  assert.match(storefront, /cart\.storageError && <p className="cart-inline-warning"/);
+  assert.match(action, /cart\.storageError && !isCard/);
+  assert.match(styles, /\.cart-inline-warning\s*\{/);
+});
