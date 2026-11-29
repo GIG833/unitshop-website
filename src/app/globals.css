@@ -2105,3 +2105,15 @@ html[lang="my"] .promotion-banner h3 { letter-spacing: 0; line-height: 1.5; }
   .quick-add-button { min-height: 48px; padding-inline: 5px; font-size: 11px; }
   .quick-add-icon { font-size: 15px; }
 }
+
+/* A single persistence warning above the catalogue, not repeated on every card. */
+.cart-inline-warning {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid #f4c3b9;
+  border-radius: 9px;
+  background: #fff7f5;
+  color: #a92f21;
+  font-size: 12px;
+  line-height: 1.6;
+}
