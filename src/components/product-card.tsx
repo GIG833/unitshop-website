@@ -65,7 +65,7 @@ export function ProductCard({
           <span className="product-card-cta">{detailsLabel}</span>
         </div>
       </Link>
-      <AddToCart productId={product.id} locale={locale} variant="card" />
+      <AddToCart productId={product.id} locale={locale} variant="card" productName={name} />
     </article>
   );
 }
