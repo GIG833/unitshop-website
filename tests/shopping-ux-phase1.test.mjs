@@ -13,7 +13,7 @@ const styles = read("../src/app/globals.css");
 
 test("quick add is a separate button outside the product-details link", () => {
   const closeDetailsLink = card.indexOf("</Link>");
-  const add = card.indexOf('<AddToCart productId={product.id} locale={locale} variant="card" />');
+  const add = card.indexOf('<AddToCart productId={product.id} locale={locale} variant="card" productName={name} />');
   assert.ok(closeDetailsLink > 0 && add > closeDetailsLink);
   assert.ok(card.includes("product-card-link"));
   assert.ok(card.includes("detailsLabel"));
@@ -27,6 +27,7 @@ test("quick add reuses the existing public-product verification and cart store",
   assert.ok(action.includes('disabled={!cart.ready || status === "adding"}'));
   assert.ok(action.includes('variant = "detail"'));
   assert.ok(action.includes('variant === "card"'));
+  assert.ok(action.includes("productName ?"));
   assert.ok(!action.includes("service_role"));
   assert.deepEqual(addItem([], {id: 42, is_active: true}), [{productId:42, quantity:1}]);
   assert.throws(() => addItem([], {id:42, is_active:false}));
