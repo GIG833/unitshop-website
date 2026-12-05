@@ -1866,9 +1866,6 @@ button:disabled {
 /* Homepage promotions are display-only; never alter prices in cards or checkout. */
 /* Compact promotion cards leave room for browsing categories and products. */
 .promotion-section { padding-block: 8px 30px; }
-.promotion-heading { margin-bottom: 14px; }
-.promotion-heading .eyebrow { color: #1559df; }
-.promotion-heading h2 { font-size: clamp(22px, 2.6vw, 29px); letter-spacing: -.035em; }
 .promotion-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
@@ -1892,13 +1889,6 @@ button:disabled {
   z-index: 1;
   flex: 1 1 0;
   min-width: 0;
-}
-.promotion-kicker {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .11em;
-  color: #a9d4ff;
-  margin-bottom: 9px;
 }
 .promotion-banner h3 {
   font-size: clamp(21px, 2.8vw, 29px);
@@ -1940,8 +1930,6 @@ html[lang="my"] .promotion-banner h3 { letter-spacing: 0; line-height: 1.5; }
 
 @media (max-width: 560px) {
   .promotion-section { padding-block: 6px 24px; }
-  .promotion-heading { margin-bottom: 12px; }
-  .promotion-heading h2 { font-size: 23px; }
   .promotion-banner {
     min-height: 0;
     padding: 16px;
@@ -1950,7 +1938,6 @@ html[lang="my"] .promotion-banner h3 { letter-spacing: 0; line-height: 1.5; }
     align-items: center;
     border-radius: 14px;
   }
-  .promotion-kicker { font-size: 9px; margin-bottom: 7px; }
   .promotion-banner h3 { font-size: clamp(18px, 5vw, 22px); line-height: 1.3; }
   .promotion-body { font-size: 12px; margin-top: 6px; }
   .promotion-note { font-size: 9px; margin-top: 8px; }

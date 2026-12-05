@@ -52,3 +52,16 @@ test("promotions remain compact, responsive and preserve original uploaded image
   assert.match(styles, /\.promotion-section\s*\{[^}]*padding-block:\s*8px 30px/s);
   assert.ok(!styles.includes("background-image: url("));
 });
+
+test("promotion banners only show admin-authored titles, descriptions and artwork", () => {
+  for (const text of ["UNITSHOP SPECIAL OFFERS", "Current promotions", "UNITSHOP / SPECIAL OFFER", "UNITSHOP အထူးအစီအစဉ်", "လက်ရှိ ပရိုမိုးရှင်းများ"]) {
+    assert.ok(!banners.includes(text), `Unexpected hard-coded promotion heading: ${text}`);
+  }
+  assert.ok(banners.includes('aria-label={isMy ? "ပရိုမိုးရှင်းများ" : "Promotions"}'));
+  assert.ok(banners.includes("<h3>{title}</h3>"));
+  assert.ok(banners.includes('className="promotion-body"'));
+  assert.ok(banners.includes("promotion.image_url"));
+  assert.ok(banners.includes('className="promotion-note"'));
+  assert.ok(!styles.includes(".promotion-heading"));
+  assert.ok(!styles.includes(".promotion-kicker"));
+});
