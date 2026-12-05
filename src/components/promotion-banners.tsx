@@ -40,11 +40,10 @@ export function PromotionBanners({ locale }: { locale: Locale }) {
   if (promotions.length === 0) return null;
   const isMy = locale === "my";
   return (
-    <section className="promotion-section container" aria-labelledby="promotion-heading">
-      <div className="promotion-heading">
-        <p className="eyebrow">{isMy ? "UNITSHOP အထူးအစီအစဉ်" : "UNITSHOP SPECIAL OFFERS"}</p>
-        <h2 id="promotion-heading">{isMy ? "လက်ရှိ ပရိုမိုးရှင်းများ" : "Current promotions"}</h2>
-      </div>
+    <section
+      className="promotion-section container"
+      aria-label={isMy ? "ပရိုမိုးရှင်းများ" : "Promotions"}
+    >
       <div className="promotion-grid">
         {promotions.map((promotion) => {
           const title = (isMy ? promotion.title_mm?.trim() : null) || promotion.title_en;
@@ -52,7 +51,6 @@ export function PromotionBanners({ locale }: { locale: Locale }) {
           return (
             <article className="promotion-banner" key={promotion.id}>
               <div className="promotion-copy">
-                <p className="promotion-kicker">UNITSHOP / SPECIAL OFFER</p>
                 <h3>{title}</h3>
                 {body && <p className="promotion-body">{body}</p>}
                 <p className="promotion-note">
