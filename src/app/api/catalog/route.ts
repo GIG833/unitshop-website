@@ -22,7 +22,7 @@ export async function GET() {
         const image = new URL(product.image_url);
         const prefix = "/storage/v1/object/public/";
         if (image.origin === origin && image.pathname.startsWith(prefix)) {
-          return { ...product, image_url: `/api/product-image?path=${encodeURIComponent(image.pathname)}` };
+          return { ...product, image_url: `/api/product-image/product-${product.id}?path=${encodeURIComponent(image.pathname)}` };
         }
       } catch { /* Preserve the original URL for non-Supabase images. */ }
       return product;
