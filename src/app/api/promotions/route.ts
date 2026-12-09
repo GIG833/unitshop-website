@@ -32,7 +32,7 @@ export async function GET() {
           const prefix = "/storage/v1/object/public/product-images/promotions/";
           if (image.origin === origin && image.pathname.startsWith(prefix) &&
             !image.pathname.includes("..")) {
-            image_url = `/api/product-image?path=${encodeURIComponent(image.pathname)}`;
+            image_url = `/api/product-image/promotion-${promotion.id}?path=${encodeURIComponent(image.pathname)}`;
           }
         } catch { /* Invalid/missing image simply leaves a text-only banner. */ }
       }
