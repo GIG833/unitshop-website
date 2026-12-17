@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
+import { shouldOptimizeShopImage } from "@/lib/image-delivery";
 import type { Locale } from "@/lib/i18n/dictionaries";
 
 type Promotion = {
@@ -61,9 +63,17 @@ export function PromotionBanners({ locale }: { locale: Locale }) {
               </div>
               {promotion.image_url && (
                 <div className="promotion-image-wrap">
-                  {/* Images are uploaded by shop admins and proxied by our own site. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={promotion.image_url} alt="" loading="lazy" decoding="async" />
+                  {/* Preserve the uploaded artwork while serving responsive compressed bytes. */}
+                  <Image
+                    src={promotion.image_url}
+                    alt=""
+                    width={800}
+                    height={500}
+                    sizes="(max-width: 760px) 90vw, 40vw"
+                    quality={70}
+                    unoptimized={!shouldOptimizeShopImage(promotion.image_url)}
+                    loading="lazy"
+                  />
                 </div>
               )}
             </article>
