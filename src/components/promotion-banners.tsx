@@ -70,7 +70,7 @@ export function PromotionBanners({ locale }: { locale: Locale }) {
                     width={800}
                     height={500}
                     sizes="(max-width: 760px) 90vw, 40vw"
-                    quality={70}
+                    quality={75}
                     unoptimized={!shouldOptimizeShopImage(promotion.image_url)}
                     loading="lazy"
                   />
