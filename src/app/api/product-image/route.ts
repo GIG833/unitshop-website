@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
     const bytes = await upstream.arrayBuffer();
     if (bytes.byteLength > 8_000_000) return new NextResponse(null, { status: 413, headers: NETLIFY_VARY });
     return new NextResponse(bytes, {
-      headers: { ...NETLIFY_VARY, "Content-Type": type, "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400", "X-Content-Type-Options": "nosniff" },
+      headers: { ...NETLIFY_VARY, "Content-Type": type, "Cache-Control": "public, max-age=86400, s-maxage=2592000, stale-while-revalidate=86400", "X-Content-Type-Options": "nosniff" },
     });
   } catch {
     return new NextResponse(null, { status: 502, headers: NETLIFY_VARY });
