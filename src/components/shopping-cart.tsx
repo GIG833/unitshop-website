@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
+import { shouldOptimizeShopImage } from "@/lib/image-delivery";
 import { useEffect, useState } from "react";
 import { Brand } from "./brand";
 import { useCart } from "@/features/cart/use-cart";
@@ -303,13 +305,15 @@ function CartImage({
   return (
     <div className="cart-image">
       {product?.image_url && !failed ? (
-        // Existing public HTTPS image strategy; no remote settings or credentials needed.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        // Cart needs only a small thumbnail, not the full-size shop upload.
+        <Image
           src={product.image_url}
           alt={name}
           width={100}
           height={100}
+          sizes="100px"
+          quality={75}
+          unoptimized={!shouldOptimizeShopImage(product.image_url)}
           loading="lazy"
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
