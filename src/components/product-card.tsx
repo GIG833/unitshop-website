@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
+import { shouldOptimizeShopImage } from "@/lib/image-delivery";
 import Link from "next/link";
 import { AddToCart } from "./add-to-cart";
 import {
@@ -41,15 +43,17 @@ export function ProductCard({
       >
         <div className="product-image">
           {product.image_url && failedImage !== product.image_url ? (
-            // Preserve the exact image supplied by the shop, including packaging.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            // Serve a responsive, compressed thumbnail rather than the full-size upload.
+            // The underlying image and its branding are not altered in storage.
+            <Image
               src={product.image_url}
               alt={name}
               width={320}
               height={240}
+              sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 280px"
+              quality={65}
+              unoptimized={!shouldOptimizeShopImage(product.image_url)}
               loading="lazy"
-              decoding="async"
               referrerPolicy="no-referrer"
               onError={() => setFailedImage(product.image_url)}
             />
