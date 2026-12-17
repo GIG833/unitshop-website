@@ -51,7 +51,7 @@ export function ProductCard({
               width={320}
               height={240}
               sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 280px"
-              quality={65}
+              quality={75}
               unoptimized={!shouldOptimizeShopImage(product.image_url)}
               loading="lazy"
               referrerPolicy="no-referrer"
