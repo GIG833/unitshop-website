@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
+import { shouldOptimizeShopImage } from "@/lib/image-delivery";
 import { useEffect, useState } from "react";
 import { Brand } from "./brand";
 import { AddToCart } from "./add-to-cart";
@@ -124,14 +126,15 @@ export function ProductDetails({
             <article className="product-detail-grid">
               <div className="detail-image">
                 {product.image_url && failedImage !== product.image_url ? (
-                  // Public HTTPS product URLs use the existing image strategy without new host settings.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  // Retain more detail on this page, while avoiding the uncompressed original.
+                  <Image
                     src={product.image_url}
                     alt={name}
                     width={640}
                     height={560}
-                    decoding="async"
+                    sizes="(max-width: 800px) 90vw, 640px"
+                    quality={75}
+                    unoptimized={!shouldOptimizeShopImage(product.image_url)}
                     referrerPolicy="no-referrer"
                     onError={() => setFailedImage(product.image_url)}
                   />
