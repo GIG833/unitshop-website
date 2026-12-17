@@ -312,7 +312,7 @@ function CartImage({
           width={100}
           height={100}
           sizes="100px"
-          quality={60}
+          quality={75}
           unoptimized={!shouldOptimizeShopImage(product.image_url)}
           loading="lazy"
           referrerPolicy="no-referrer"
