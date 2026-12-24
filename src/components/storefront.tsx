@@ -75,38 +75,26 @@ export function Storefront({
       searchTerm,
     ));
   const pageCopy = locale === "my" ? {
-    kicker: "UNITSHOP · အွန်လိုင်းပစ္စည်းစာရင်း",
-    title: "WiFi နဲ့ နေ့စဉ်သုံးပစ္စည်းများ",
-    subtitle: "MiFi၊ Router၊ WiFi Card၊ CCTV နဲ့ Gadgets များကို ရွေးချယ်ဝယ်ယူနိုင်ပါပြီ။",
     searchLabel: "ပစ္စည်းရှာဖွေရန်",
     searchHint: "MiFi၊ Router၊ WiFi Card အမည်ဖြင့် ရှာပါ",
-    searchButton: "ရလဒ်များ ကြည့်ရန်",
     clear: "ရှာဖွေမှု ရှင်းရန်",
     serviceNote: "COD နဲ့ MMQR ဖြင့် မှာယူနိုင်ပါသည်",
     seasonTag: "UNITSHOP · ပွဲတော်ရာသီ",
     seasonTitle: "Christmas 2026 & New Year 2027",
     seasonBody: "နှစ်သစ်အတွက် WiFi နဲ့ နေ့စဉ်သုံးနည်းပညာပစ္စည်းများကို ရှာဖွေကြည့်ရှုပါ။",
     seasonLink: "ပစ္စည်းများ ကြည့်ရန်",
-    catalogueLabel: "UNITSHOP CATALOGUE",
     catalogueTitle: "ပစ္စည်းများ",
-    catalogueBody: "ပစ္စည်းအမျိုးအစားအလိုက် ရွေးချယ်ပါ",
     count: "ခု တွေ့ရှိ",
   } : {
-    kicker: "UNITSHOP / ONLINE CATALOGUE",
-    title: "WiFi, routers & everyday tech.",
-    subtitle: "Browse real products and prices. Order with confidence.",
     searchLabel: "Find a product",
     searchHint: "Search MiFi, routers, WiFi cards...",
-    searchButton: "View results",
     clear: "Clear search",
     serviceNote: "Order with COD or MMQR",
     seasonTag: "UNITSHOP / HOLIDAY EDITION",
     seasonTitle: "Christmas 2026 & New Year 2027",
     seasonBody: "Explore everyday essentials for the season, from portable WiFi to home tech.",
     seasonLink: "Explore products",
-    catalogueLabel: "THE UNITSHOP CATALOGUE",
     catalogueTitle: "Shop products",
-    catalogueBody: "Explore by product type",
     count: "results",
   };
   useEffect(() => {
@@ -233,16 +221,13 @@ export function Storefront({
       <main id="main" className="catalogue-home">
         <section className="catalogue-intro container" aria-labelledby="hero-title">
           <div className="catalogue-intro-copy">
-            <p className="catalogue-kicker">{pageCopy.kicker}</p>
-            <h1 id="hero-title">{pageCopy.title}</h1>
-            <p className="catalogue-intro-text">{pageCopy.subtitle}</p>
+            <h1 id="hero-title">{pageCopy.catalogueTitle}</h1>
             <div className="catalogue-service-note">
               <span aria-hidden="true" className="catalogue-service-dot" />
               {pageCopy.serviceNote}
             </div>
           </div>
-          <div className="catalogue-search-panel">
-            <label htmlFor="catalogue-search">{pageCopy.searchLabel}</label>
+          <div role="search">
             <div className="catalogue-search-field">
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="10.8" cy="10.8" r="6.8" />
@@ -250,6 +235,7 @@ export function Storefront({
               </svg>
               <input
                 id="catalogue-search"
+                aria-label={pageCopy.searchLabel}
                 type="search"
                 value={query}
                 onChange={(event) => { setQuery(event.target.value); setFilter(null); }}
@@ -260,36 +246,11 @@ export function Storefront({
                 <button className="catalogue-search-clear" type="button" onClick={() => setQuery("")} aria-label={pageCopy.clear}>×</button>
               )}
             </div>
-            <a className="catalogue-search-cta" href="#featured">
-              {pageCopy.searchButton}
-              <Arrow />
-            </a>
           </div>
         </section>
 
-        {showHoliday && (
-          <section className="catalogue-season container" aria-label={pageCopy.seasonTitle}>
-            <div className="catalogue-season-copy">
-              <p>{pageCopy.seasonTag}</p>
-              <h2>{pageCopy.seasonTitle}</h2>
-              <span>{pageCopy.seasonBody}</span>
-            </div>
-            <a href="#featured" className="catalogue-season-link">
-              {pageCopy.seasonLink}
-              <Arrow />
-            </a>
-          </section>
-        )}
-
-        <section id="featured" className="featured-section catalogue-products" aria-labelledby="featured-title">
+        <section id="featured" className="featured-section catalogue-products" aria-labelledby="hero-title">
           <div className="container">
-            <div className="catalogue-section-heading catalogue-products-heading">
-              <div>
-                <p className="catalogue-kicker">{pageCopy.catalogueLabel}</p>
-                <h2 id="featured-title">{pageCopy.catalogueTitle}</h2>
-              </div>
-              <p>{pageCopy.catalogueBody}</p>
-            </div>
             {cart.storageError && <p className="cart-inline-warning" role="alert">{t.cartStorageError}</p>}
             <div className="filters catalogue-filters" role="group" aria-label={t.filter}>
               {orderedCategories.map((category) => (
@@ -342,6 +303,20 @@ export function Storefront({
             </div>
           </div>
         </section>
+        {showHoliday && (
+          <section className="catalogue-season container" aria-label={pageCopy.seasonTitle}>
+            <div className="catalogue-season-copy">
+              <p>{pageCopy.seasonTag}</p>
+              <h2>{pageCopy.seasonTitle}</h2>
+              <span>{pageCopy.seasonBody}</span>
+            </div>
+            <a href="#featured" className="catalogue-season-link">
+              {pageCopy.seasonLink}
+              <Arrow />
+            </a>
+          </section>
+        )}
+
         {/* Admin-managed campaign banner slots follow the first product catalogue.
             Shopping and filtering stay first; promotions remain editable from admin. */}
         <PromotionBanners locale={locale} />
