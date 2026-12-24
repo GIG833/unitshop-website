@@ -45,7 +45,7 @@ export const dictionaries = {
     aboutEyebrow: "HELLO, WE’RE UNITSHOP",
     aboutTitle: "Good tech. Everyday possibilities.",
     aboutBody:
-      "We’re building a simpler way to explore electronics for life, work and everything in between. This is just the beginning.",
+      "Explore real products, prices and shopping options from UNITSHOP. Choose what fits your day, order through guest checkout and pay with COD or MMQR.",
     footer: "Electronics for everyday connections.",
     footerNote: "UNITSHOP · Product catalogue",
     contactTitle: "Contact Us",
@@ -213,7 +213,7 @@ export const dictionaries = {
     aboutEyebrow: "UNITSHOP မှ ကြိုဆိုပါသည်",
     aboutTitle: "နည်းပညာကောင်းများ။ နေ့စဉ်အခွင့်အလမ်းများ။",
     aboutBody:
-      "နေ့စဉ်ဘဝ၊ အလုပ်နှင့် အခြားလိုအပ်ချက်များအတွက် အီလက်ထရွန်နစ်ပစ္စည်းများကို လွယ်ကူစွာ လေ့လာနိုင်ရန် တည်ဆောက်နေပါသည်။ ယခုသည် အစပြုခြင်းသာ ဖြစ်သည်။",
+      "UNITSHOP မှာ ပစ္စည်းပုံများ၊ ဈေးနှုန်းများနဲ့ အသေးစိတ်အချက်အလက်များကို လေ့လာပြီး အကောင့်မဖွင့်ဘဲ COD သို့မဟုတ် MMQR ဖြင့် မှာယူနိုင်ပါသည်။",
     footer: "နေ့စဉ်ချိတ်ဆက်မှုအတွက် အီလက်ထရွန်နစ်ပစ္စည်းများ။",
     footerNote: "UNITSHOP · ပစ္စည်းစာရင်း",
     contactTitle: "ဆက်သွယ်ရန်",

@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Brand } from "./brand";
@@ -10,7 +9,8 @@ import {
 import { ProductCard } from "./product-card";
 import { useCart } from "@/features/cart/use-cart";
 import { PromotionBanners } from "./promotion-banners";
-import { categoryPresentationIndex, categoryIconPath } from "@/features/catalog/category-presentation";
+import { categoryPresentationIndex } from "@/features/catalog/category-presentation";
+import { matchesCatalogueSearch } from "@/features/catalog/search";
 import { dictionaries, type Locale } from "@/lib/i18n/dictionaries";
 
 function Arrow() {
@@ -29,12 +29,15 @@ function MenuIcon({ open }: { open: boolean }) {
 }
 export function Storefront({
   initialLocale = "en",
+  showHoliday = false,
 }: {
   initialLocale?: Locale;
+  showHoliday?: boolean;
 }) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [filter, setFilter] = useState<number | "all" | "mifi">("mifi");
+  const [filter, setFilter] = useState<number | "all">("all");
+  const [query, setQuery] = useState("");
   const t = dictionaries[locale];
   const cart = useCart();
   const cartCount = cart.ready ? cart.entries.reduce((count, item) => count + item.quantity, 0) : 0;
@@ -51,13 +54,60 @@ export function Storefront({
   // This must be initialized before evaluating a non-empty category list.
   // The first render has zero categories, hiding a TDZ crash until API data arrives.
   const categoryIndex = categoryPresentationIndex;
-  const selectedFilter = filter === "mifi"
-    ? categories.find((category) => categoryIndex(category.name_en) === 0)?.id ?? -1
-    : filter;
-  const shown = filterProducts(products, selectedFilter);
+  const selectedFilter = filter;
   const categoryName = (category: Catalog["categories"][number]) => {
     const index = categoryIndex(category.name_en);
     return index >= 0 ? t.categoryNames[index] : category.name_en;
+  };
+  const searchTerm = query.trim();
+  const shown = filterProducts(products, searchTerm ? "all" : selectedFilter)
+    .filter((product) => matchesCatalogueSearch(
+      product,
+      categories.find((category) => category.id === product.category_id)?.name_en,
+      searchTerm,
+    ));
+  const pageCopy = locale === "my" ? {
+    kicker: "UNITSHOP · အွန်လိုင်းပစ္စည်းစာရင်း",
+    title: "လိုအပ်တဲ့ နည်းပညာပစ္စည်းတွေကို အလွယ်တကူ ရှာဖွေပါ။",
+    subtitle: "MiFi၊ Router၊ WiFi Card၊ CCTV နဲ့ Gadgets များကို ဈေးနှုန်းနဲ့တကွ တစ်နေရာတည်းမှာ ကြည့်ရှုဝယ်ယူနိုင်ပါပြီ။",
+    searchLabel: "ပစ္စည်းရှာဖွေရန်",
+    searchHint: "MiFi၊ Router၊ WiFi Card အမည်ဖြင့် ရှာပါ",
+    searchButton: "ရလဒ်များ ကြည့်ရန်",
+    clear: "ရှာဖွေမှု ရှင်းရန်",
+    serviceNote: "COD နဲ့ MMQR ဖြင့် မှာယူနိုင်ပါသည်",
+    seasonTag: "UNITSHOP · ပွဲတော်ရာသီ",
+    seasonTitle: "Christmas 2026 & New Year 2027",
+    seasonBody: "နှစ်သစ်အတွက် WiFi နဲ့ နေ့စဉ်သုံးနည်းပညာပစ္စည်းများကို ရှာဖွေကြည့်ရှုပါ။",
+    seasonLink: "ပစ္စည်းများ ကြည့်ရန်",
+    categoryLabel: "အမျိုးအစားအလိုက်",
+    categoryTitle: "ပစ္စည်းအမျိုးအစားများ",
+    categorySubtitle: "လိုချင်တဲ့ ပစ္စည်းကို တိုက်ရိုက်ရွေးချယ်နိုင်ပါတယ်။",
+    itemCount: "မျိုး",
+    catalogueLabel: "UNITSHOP CATALOGUE",
+    catalogueTitle: "ပစ္စည်းအားလုံး",
+    catalogueBody: "လက်ရှိတင်ထားတဲ့ ပစ္စည်းနဲ့ ဈေးနှုန်းများ",
+    count: "ခု တွေ့ရှိ",
+  } : {
+    kicker: "UNITSHOP / ONLINE CATALOGUE",
+    title: "Find the right tech for everyday life.",
+    subtitle: "Shop portable WiFi, SIM routers, WiFi cards, CCTV and useful gadgets. Compare products and prices in one place.",
+    searchLabel: "Find a product",
+    searchHint: "Search MiFi, routers, WiFi cards...",
+    searchButton: "View results",
+    clear: "Clear search",
+    serviceNote: "Order with COD or MMQR",
+    seasonTag: "UNITSHOP / HOLIDAY EDITION",
+    seasonTitle: "Christmas 2026 & New Year 2027",
+    seasonBody: "Explore everyday essentials for the season, from portable WiFi to home tech.",
+    seasonLink: "Explore products",
+    categoryLabel: "BROWSE",
+    categoryTitle: "Shop by category",
+    categorySubtitle: "Jump straight to what you need.",
+    itemCount: "items",
+    catalogueLabel: "THE UNITSHOP CATALOGUE",
+    catalogueTitle: "Explore products",
+    catalogueBody: "Currently listed products and prices",
+    count: "results",
   };
   useEffect(() => {
     let active = true;
@@ -91,7 +141,7 @@ export function Storefront({
       <a className="skip-link" href="#main">
         {t.skip}
       </a>
-      <header id="top" className="header storefront-header">
+      <header id="top" className="header storefront-header catalogue-header">
         <div className="container header-inner">
           <a href="#top" aria-label="UNITSHOP" onClick={closeMenu}>
             <Brand />
@@ -180,182 +230,146 @@ export function Storefront({
           </nav>
         )}
       </header>
-      <main id="main">
-        <section className="hero container" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <p className="eyebrow">
-              <span className="little-line" />
-              {t.eyebrow}
-            </p>
-            <h1 id="hero-title">
-              {t.hero}
-              <br />
-              <span>{t.heroAccent}</span>
-            </h1>
-            <p className="hero-intro">{t.intro}</p>
-            <div className="hero-links">
-              <a className="button-primary" href="#featured">
-                {t.browse}
-                <Arrow />
-              </a>
-              <a className="text-link" href="#categories">
-                {t.discover}
-                <Arrow />
-              </a>
-            </div>
-            <div className="hero-footnote">
-              <span className="hero-footnote-mark" aria-hidden="true" /> {t.categoryNames[0]}{" "}
-              <span> / </span> {t.categoryNames[1]} <span> / </span>{" "}
-              {t.categoryNames[3]} <span> / </span> {t.categoryNames[4]}
+      <main id="main" className="catalogue-home">
+        <section className="catalogue-intro container" aria-labelledby="hero-title">
+          <div className="catalogue-intro-copy">
+            <p className="catalogue-kicker">{pageCopy.kicker}</p>
+            <h1 id="hero-title">{pageCopy.title}</h1>
+            <p className="catalogue-intro-text">{pageCopy.subtitle}</p>
+            <div className="catalogue-service-note">
+              <span aria-hidden="true" className="catalogue-service-dot" />
+              {pageCopy.serviceNote}
             </div>
           </div>
-          <div className="hero-art">
-            <div className="art-top">
-              <span className="status-dot" />
-              {t.heroLabel}
-              <span className="art-number">UNITSHOP</span>
+          <div className="catalogue-search-panel">
+            <label htmlFor="catalogue-search">{pageCopy.searchLabel}</label>
+            <div className="catalogue-search-field">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="10.8" cy="10.8" r="6.8" />
+                <path d="m16 16 5 5" />
+              </svg>
+              <input
+                id="catalogue-search"
+                type="search"
+                value={query}
+                onChange={(event) => { setQuery(event.target.value); setFilter("all"); }}
+                placeholder={pageCopy.searchHint}
+                autoComplete="off"
+              />
+              {query && (
+                <button className="catalogue-search-clear" type="button" onClick={() => setQuery("")} aria-label={pageCopy.clear}>×</button>
+              )}
             </div>
-            <Image
-              src="/images/a_clean_high_resolution_product_hero_scene_a_clo.png"
-              width={620}
-              height={480}
-              priority
-              alt={t.imageAlt}
-              className="hero-image"
-            />
-            <div className="art-bottom">
-              <span>{t.heroCaption}</span>
+            <a className="catalogue-search-cta" href="#featured">
+              {pageCopy.searchButton}
               <Arrow />
-            </div>
-            <span className="art-watermark" aria-hidden="true">
-              UNITSHOP
-            </span>
+            </a>
           </div>
         </section>
-        <PromotionBanners locale={locale} />
-        <section
-          id="categories"
-          className="category-section container"
-          aria-labelledby="category-title"
-        >
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">{t.categoryEyebrow}</p>
-              <h2 id="category-title">{t.categoryTitle}</h2>
+
+        {showHoliday && (
+          <section className="catalogue-season container" aria-label={pageCopy.seasonTitle}>
+            <div className="catalogue-season-copy">
+              <p>{pageCopy.seasonTag}</p>
+              <h2>{pageCopy.seasonTitle}</h2>
+              <span>{pageCopy.seasonBody}</span>
             </div>
-            <p>{t.categoryIntro}</p>
+            <a href="#featured" className="catalogue-season-link">
+              {pageCopy.seasonLink}
+              <Arrow />
+            </a>
+          </section>
+        )}
+
+        <section id="categories" className="catalogue-category-section container" aria-labelledby="category-title">
+          <div className="catalogue-section-heading">
+            <div>
+              <p className="catalogue-kicker">{pageCopy.categoryLabel}</p>
+              <h2 id="category-title">{pageCopy.categoryTitle}</h2>
+            </div>
+            <p>{pageCopy.categorySubtitle}</p>
           </div>
-          <div className="category-grid">
+          <div className="catalogue-category-grid">
             {categories.map((category) => (
               <a
-                className="category-card"
-                key={category.id}
                 href="#featured"
-                onClick={() => setFilter(category.id)}
+                className="catalogue-category-tile"
+                key={category.id}
+                onClick={() => { setQuery(""); setFilter(category.id); }}
+                aria-label={categoryName(category)}
               >
-                <div className="category-card-top">
-                  <Image
-                    src={categoryIconPath(category.name_en)}
-                    width={88}
-                    height={76}
-                    alt=""
-                  />
-                  <Arrow />
-                </div>
-                <h3>{categoryName(category)}</h3>
-                <p>
-                  {categoryIndex(category.name_en) >= 0
-                    ? t.categoryDescriptions[categoryIndex(category.name_en)]
-                    : t.shop}
-                </p>
+                <span>{categoryName(category)}</span>
+                <span className="catalogue-category-count">
+                  {products.filter((product) => product.category_id === category.id).length} {pageCopy.itemCount}
+                </span>
+                <Arrow />
               </a>
             ))}
           </div>
         </section>
-        <section
-          id="featured"
-          className="featured-section"
-          aria-labelledby="featured-title"
-        >
+
+        {/* Up to six real, admin-managed banner slots. No fabricated promotions or images. */}
+        <PromotionBanners locale={locale} />
+
+        <section id="featured" className="featured-section catalogue-products" aria-labelledby="featured-title">
           <div className="container">
-            <div className="section-heading">
+            <div className="catalogue-section-heading catalogue-products-heading">
               <div>
-                <p className="eyebrow">{t.collection}</p>
-                <h2 id="featured-title">{t.featured}</h2>
+                <p className="catalogue-kicker">{pageCopy.catalogueLabel}</p>
+                <h2 id="featured-title">{pageCopy.catalogueTitle}</h2>
               </div>
-              <p>{t.featuredIntro}</p>
+              <p>{pageCopy.catalogueBody}</p>
             </div>
             {cart.storageError && <p className="cart-inline-warning" role="alert">{t.cartStorageError}</p>}
-            <div className="filters" role="group" aria-label={t.filter}>
+            <div className="filters catalogue-filters" role="group" aria-label={t.filter}>
+              <button aria-pressed={selectedFilter === "all"} onClick={() => { setFilter("all"); setQuery(""); }}>{t.all}</button>
               {categories.map((category) => (
                 <button
                   key={category.id}
                   aria-pressed={selectedFilter === category.id}
-                  onClick={() => setFilter(category.id)}
+                  onClick={() => { setFilter(category.id); setQuery(""); }}
                 >
                   {categoryName(category)}
                 </button>
               ))}
-              <button
-                aria-pressed={filter === "all"}
-                onClick={() => setFilter("all")}
-              >
-                {t.all}
-              </button>
             </div>
+            {status === "ready" && (
+              <p className="catalogue-results-label" role="status" aria-live="polite">
+                {shown.length} {pageCopy.count}
+              </p>
+            )}
             <div aria-busy={status === "loading"}>
-              {status === "loading" && (
-                <p className="catalog-state" role="status">
-                  {t.loading}
-                </p>
-              )}
+              {status === "loading" && <p className="catalog-state" role="status">{t.loading}</p>}
               {status === "error" && (
                 <div className="catalog-state" role="alert">
                   <p>{t.loadError}</p>
-                  <button
-                    className="button-primary"
-                    onClick={() => {
-                      setStatus("loading");
-                      setFilter("mifi");
-                      setRequest((value) => value + 1);
-                    }}
-                  >
-                    {t.retry}
-                  </button>
+                  <button className="button-primary" onClick={() => {
+                    setStatus("loading");
+                    setFilter("all");
+                    setQuery("");
+                    setRequest((value) => value + 1);
+                  }}>{t.retry}</button>
                 </div>
               )}
-              {status === "ready" && (
-                <>
-                  <p className="sr-only" role="status">
-                    {shown.length} {t.results}
-                  </p>
-                  {shown.length === 0 ? (
-                    <p className="catalog-state" role="status">
-                      {filter === "all" ? t.empty : t.emptyCategory}
-                    </p>
-                  ) : (
-                    <div className="product-grid">
-                      {shown.map((product) => (
-                        <ProductCard
-                          key={product.id}
-                          product={product}
-                          locale={locale}
-                          noImage={t.noImage}
-                          detailsLabel={t.productDetails}
-                          category={(() => {
-                            const category = categories.find(
-                              (category) => category.id === product.category_id,
-                            );
-                            return category
-                              ? categoryName(category)
-                              : t.uncategorized;
-                          })()}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
+              {status === "ready" && (shown.length === 0 ? (
+                <p className="catalog-state" role="status">{searchTerm ? t.empty : selectedFilter === "all" ? t.empty : t.emptyCategory}</p>
+              ) : (
+                <div className="product-grid">
+                  {shown.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      locale={locale}
+                      noImage={t.noImage}
+                      detailsLabel={t.productDetails}
+                      category={(() => {
+                        const category = categories.find((entry) => entry.id === product.category_id);
+                        return category ? categoryName(category) : t.uncategorized;
+                      })()}
+                    />
+                  ))}
+                </div>
+              ))}
             </div>
           </div>
         </section>
