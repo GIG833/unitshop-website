@@ -75,6 +75,19 @@ test("category label formatting is initialized before catalogue data is evaluate
   assert.ok(sort > declaration);
   assert.ok(lookup > declaration);
 });
+test("homepage prioritizes product cards before admin-managed banners", () => {
+  const hero = storefront.indexOf('className="catalogue-intro container"');
+  const season = storefront.indexOf('className="catalogue-season container"');
+  const products = storefront.indexOf('id="featured"');
+  const promotion = storefront.indexOf('<PromotionBanners locale={locale} />');
+  const about = storefront.indexOf('id="about"');
+  assert.ok(hero > 0 && season > hero);
+  assert.ok(products > season, "catalogue follows the compact holiday strip");
+  assert.ok(promotion > products, "admin campaigns must follow the products");
+  assert.ok(about > promotion);
+  assert.equal(storefront.match(/<PromotionBanners locale=\{locale\} \/>/g)?.length, 1);
+});
+
 test("real checkout is described accurately in both languages", () => {
   assert.equal(dictionaries.en.checkoutTitle, "Guest checkout");
   assert.ok(!dictionaries.en.cartNoCheckout.includes("not available yet"));
