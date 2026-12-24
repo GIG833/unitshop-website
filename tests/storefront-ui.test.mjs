@@ -45,25 +45,35 @@ test("mobile header exposes cart, localized orders and menu without wrapping lin
   assert.match(css, /\.storefront-header \.header-actions\s*\{[^}]*flex-wrap:\s*nowrap/s);
   assert.ok(css.includes(".storefront-header .account-shortcut"));
 });
-test("compact category tiles and two-column product cards work on mobile", () => {
-  assert.match(css, /\.catalogue-category-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,/s);
-  assert.match(css, /\.catalogue-home \.product-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,/s);
-  assert.ok(storefront.includes('className="catalogue-category-tile"'));
+test("catalogue opens on MiFi without a large category section or all-products tab", () => {
+  assert.ok(!storefront.includes('className="catalogue-category-tile"'));
+  assert.ok(!storefront.includes('id="categories"'));
+  assert.ok(!storefront.includes('{t.all}'));
+  assert.ok(!css.includes(".catalogue-category-tile"));
+  assert.ok(storefront.includes('useState<number | null>(null)'));
+  assert.ok(storefront.includes('const selectedFilter = filter ?? orderedCategories[0]?.id ?? "all";'));
+  assert.ok(storefront.includes('const aIndex = categoryIndex(a.name_en);'));
+  assert.ok(storefront.includes('const bIndex = categoryIndex(b.name_en);'));
+  assert.ok(storefront.includes('orderedCategories.map((category)'));
+  assert.ok(storefront.includes('aria-pressed={!searchTerm && selectedFilter === category.id}'));
+  assert.ok(storefront.includes('setFilter(category.id)'));
   assert.ok(storefront.includes('href="#featured"'));
-  assert.ok(storefront.includes("setFilter(category.id)"));
-  assert.ok(storefront.includes('className="catalogue-search-field"'));
   assert.ok(storefront.includes('<PromotionBanners locale={locale} />'));
+  assert.match(css, /\.catalogue-home \.product-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,/s);
 });
-test("category lookup is initialized before the loaded catalogue is rendered", () => {
-  // React's first render has zero categories, so the initialization order
-  // matters when /api/catalog returns real categories on the next render.
+test("search across all product categories is independent of the default MiFi tab", () => {
+  assert.ok(storefront.includes('filterProducts(products, searchTerm ? "all" : selectedFilter)'));
+  assert.ok(storefront.includes('matchesCatalogueSearch('));
+  assert.ok(storefront.includes('onChange={(event) => { setQuery(event.target.value); setFilter(null); }}'));
+  assert.ok(storefront.includes('className="catalogue-search-field"'));
+});
+test("category label formatting is initialized before catalogue data is evaluated", () => {
   const declaration = storefront.indexOf("const categoryIndex = categoryPresentationIndex;");
-  const filter = storefront.indexOf('const selectedFilter = filter;');
+  const sort = storefront.indexOf("const orderedCategories = [...categories].sort(");
   const lookup = storefront.indexOf("categoryIndex(category.name_en)");
-  assert.ok(declaration >= 0, "category presentation helper should be declared");
-  assert.ok(filter > declaration, "category logic should come after helper initialization");
-  assert.ok(lookup > declaration, "all category lookups occur after initialization");
-  assert.ok(storefront.includes('useState<number | "all">("all")'), "catalogue opens with all products");
+  assert.ok(declaration >= 0);
+  assert.ok(sort > declaration);
+  assert.ok(lookup > declaration);
 });
 test("real checkout is described accurately in both languages", () => {
   assert.equal(dictionaries.en.checkoutTitle, "Guest checkout");
