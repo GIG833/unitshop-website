@@ -1,0 +1,60 @@
+.holiday-catalogue .catalogue-intro {
+  background: linear-gradient(115deg, #103d34, #175040 58%, #0d352e);
+  color: #fff8e7;
+  box-shadow: 0 0 0 100vmax #103d34;
+  clip-path: inset(0 -100vmax);
+  border-bottom: 2px solid #c7a467;
+}
+.holiday-catalogue .catalogue-intro-copy {
+  position: relative;
+  isolation: isolate;
+  padding-right: 105px;
+}
+.holiday-catalogue .catalogue-intro-copy h1 {
+  font: 500 clamp(29px, 4vw, 48px)/1.15 Georgia, serif;
+  letter-spacing: -.035em;
+  color: #fff8e7;
+  margin: 0;
+}
+.holiday-catalogue .catalogue-service-note { color: #e9e7d8; }
+.holiday-catalogue .catalogue-service-dot { background: #e3be7f; }
+.holiday-ornaments {
+  position: absolute;
+  inset: -10px 6px auto auto;
+  width: 90px;
+  height: 80px;
+  pointer-events: none;
+}
+.holiday-ornaments i {
+  position: absolute;
+  top: 22px;
+  left: 0;
+  width: 40px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 32% 25%, #fff2c5, #e5ba6d 23%, #ae7940 62%, #805629 82%, #c39a51);
+  box-shadow: inset -2px -3px 6px #422e1838, 0 4px 8px #08282055;
+}
+.holiday-ornaments i:nth-child(2) {
+  top: 36px;
+  left: 47px;
+  width: 32px;
+  height: 34px;
+  background: radial-gradient(ellipse at 30% 25%, #ffbbac, #b83e47 28%, #862a36 60%, #631f2e 83%, #b55b5e);
+}
+.holiday-ornaments i::before, .holiday-ornaments i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 100%;
+}
+.holiday-ornaments i::before { width: 1px; height: 80px; background: #cbb075; }
+.holiday-ornaments i::after { width: 9px; height: 5px; border-radius: 2px 2px 0 0; background: #dabe85; }
+.holiday-catalogue .catalogue-products { background: #faf9f5; }
+.holiday-catalogue .catalogue-filters button[aria-pressed="true"] { background: #174b3b; border-color: #174b3b; }
+@media (max-width: 560px) {
+  .holiday-catalogue .catalogue-intro { padding-block: 16px 13px; }
+  .holiday-catalogue .catalogue-intro-copy { padding-right: 88px; }
+  .holiday-ornaments { transform: scale(.8); transform-origin: top right; }
+}
