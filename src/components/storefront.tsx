@@ -36,7 +36,7 @@ export function Storefront({
 }) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [filter, setFilter] = useState<number | "all">("all");
+  const [filter, setFilter] = useState<number | null>(null);
   const [query, setQuery] = useState("");
   const t = dictionaries[locale];
   const cart = useCart();
@@ -54,7 +54,15 @@ export function Storefront({
   // This must be initialized before evaluating a non-empty category list.
   // The first render has zero categories, hiding a TDZ crash until API data arrives.
   const categoryIndex = categoryPresentationIndex;
-  const selectedFilter = filter;
+  // Default to MiFi, then the first available category. No "All products" tab.
+  // Stable sorting keeps the six catalogue tabs in a natural shopping order,
+  // regardless of their database insert order.
+  const orderedCategories = [...categories].sort((a, b) => {
+    const aIndex = categoryIndex(a.name_en);
+    const bIndex = categoryIndex(b.name_en);
+    return (aIndex < 0 ? 999 : aIndex) - (bIndex < 0 ? 999 : bIndex) || a.id - b.id;
+  });
+  const selectedFilter = filter ?? orderedCategories[0]?.id ?? "all";
   const categoryName = (category: Catalog["categories"][number]) => {
     const index = categoryIndex(category.name_en);
     return index >= 0 ? t.categoryNames[index] : category.name_en;
@@ -68,8 +76,8 @@ export function Storefront({
     ));
   const pageCopy = locale === "my" ? {
     kicker: "UNITSHOP · အွန်လိုင်းပစ္စည်းစာရင်း",
-    title: "လိုအပ်တဲ့ နည်းပညာပစ္စည်းတွေကို အလွယ်တကူ ရှာဖွေပါ။",
-    subtitle: "MiFi၊ Router၊ WiFi Card၊ CCTV နဲ့ Gadgets များကို ဈေးနှုန်းနဲ့တကွ တစ်နေရာတည်းမှာ ကြည့်ရှုဝယ်ယူနိုင်ပါပြီ။",
+    title: "WiFi နဲ့ နေ့စဉ်သုံးပစ္စည်းများ",
+    subtitle: "MiFi၊ Router၊ WiFi Card၊ CCTV နဲ့ Gadgets များကို ရွေးချယ်ဝယ်ယူနိုင်ပါပြီ။",
     searchLabel: "ပစ္စည်းရှာဖွေရန်",
     searchHint: "MiFi၊ Router၊ WiFi Card အမည်ဖြင့် ရှာပါ",
     searchButton: "ရလဒ်များ ကြည့်ရန်",
@@ -79,18 +87,14 @@ export function Storefront({
     seasonTitle: "Christmas 2026 & New Year 2027",
     seasonBody: "နှစ်သစ်အတွက် WiFi နဲ့ နေ့စဉ်သုံးနည်းပညာပစ္စည်းများကို ရှာဖွေကြည့်ရှုပါ။",
     seasonLink: "ပစ္စည်းများ ကြည့်ရန်",
-    categoryLabel: "အမျိုးအစားအလိုက်",
-    categoryTitle: "ပစ္စည်းအမျိုးအစားများ",
-    categorySubtitle: "လိုချင်တဲ့ ပစ္စည်းကို တိုက်ရိုက်ရွေးချယ်နိုင်ပါတယ်။",
-    itemCount: "မျိုး",
     catalogueLabel: "UNITSHOP CATALOGUE",
-    catalogueTitle: "ပစ္စည်းအားလုံး",
-    catalogueBody: "လက်ရှိတင်ထားတဲ့ ပစ္စည်းနဲ့ ဈေးနှုန်းများ",
+    catalogueTitle: "ပစ္စည်းများ",
+    catalogueBody: "ပစ္စည်းအမျိုးအစားအလိုက် ရွေးချယ်ပါ",
     count: "ခု တွေ့ရှိ",
   } : {
     kicker: "UNITSHOP / ONLINE CATALOGUE",
-    title: "Find the right tech for everyday life.",
-    subtitle: "Shop portable WiFi, SIM routers, WiFi cards, CCTV and useful gadgets. Compare products and prices in one place.",
+    title: "WiFi, routers & everyday tech.",
+    subtitle: "Browse real products and prices. Order with confidence.",
     searchLabel: "Find a product",
     searchHint: "Search MiFi, routers, WiFi cards...",
     searchButton: "View results",
@@ -100,13 +104,9 @@ export function Storefront({
     seasonTitle: "Christmas 2026 & New Year 2027",
     seasonBody: "Explore everyday essentials for the season, from portable WiFi to home tech.",
     seasonLink: "Explore products",
-    categoryLabel: "BROWSE",
-    categoryTitle: "Shop by category",
-    categorySubtitle: "Jump straight to what you need.",
-    itemCount: "items",
     catalogueLabel: "THE UNITSHOP CATALOGUE",
-    catalogueTitle: "Explore products",
-    catalogueBody: "Currently listed products and prices",
+    catalogueTitle: "Shop products",
+    catalogueBody: "Explore by product type",
     count: "results",
   };
   useEffect(() => {
@@ -148,7 +148,7 @@ export function Storefront({
           </a>
           <nav aria-label={t.menu} className="desktop-nav">
             <a href="#top">{t.home}</a>
-            <a href="#categories">{t.shop}</a>
+            <a href="#featured">{t.shop}</a>
             <a href="#about">{t.about}</a>
           </nav>
           <div className="header-actions">
@@ -215,7 +215,7 @@ export function Storefront({
             <a onClick={closeMenu} href="#top">
               {t.home}
             </a>
-            <a onClick={closeMenu} href="#categories">
+            <a onClick={closeMenu} href="#featured">
               {t.shop}
             </a>
             <a onClick={closeMenu} href="#about">
@@ -252,7 +252,7 @@ export function Storefront({
                 id="catalogue-search"
                 type="search"
                 value={query}
-                onChange={(event) => { setQuery(event.target.value); setFilter("all"); }}
+                onChange={(event) => { setQuery(event.target.value); setFilter(null); }}
                 placeholder={pageCopy.searchHint}
                 autoComplete="off"
               />
@@ -281,33 +281,6 @@ export function Storefront({
           </section>
         )}
 
-        <section id="categories" className="catalogue-category-section container" aria-labelledby="category-title">
-          <div className="catalogue-section-heading">
-            <div>
-              <p className="catalogue-kicker">{pageCopy.categoryLabel}</p>
-              <h2 id="category-title">{pageCopy.categoryTitle}</h2>
-            </div>
-            <p>{pageCopy.categorySubtitle}</p>
-          </div>
-          <div className="catalogue-category-grid">
-            {categories.map((category) => (
-              <a
-                href="#featured"
-                className="catalogue-category-tile"
-                key={category.id}
-                onClick={() => { setQuery(""); setFilter(category.id); }}
-                aria-label={categoryName(category)}
-              >
-                <span>{categoryName(category)}</span>
-                <span className="catalogue-category-count">
-                  {products.filter((product) => product.category_id === category.id).length} {pageCopy.itemCount}
-                </span>
-                <Arrow />
-              </a>
-            ))}
-          </div>
-        </section>
-
         {/* Up to six real, admin-managed banner slots. No fabricated promotions or images. */}
         <PromotionBanners locale={locale} />
 
@@ -322,11 +295,10 @@ export function Storefront({
             </div>
             {cart.storageError && <p className="cart-inline-warning" role="alert">{t.cartStorageError}</p>}
             <div className="filters catalogue-filters" role="group" aria-label={t.filter}>
-              <button aria-pressed={selectedFilter === "all"} onClick={() => { setFilter("all"); setQuery(""); }}>{t.all}</button>
-              {categories.map((category) => (
+              {orderedCategories.map((category) => (
                 <button
                   key={category.id}
-                  aria-pressed={selectedFilter === category.id}
+                  aria-pressed={!searchTerm && selectedFilter === category.id}
                   onClick={() => { setFilter(category.id); setQuery(""); }}
                 >
                   {categoryName(category)}
@@ -345,14 +317,14 @@ export function Storefront({
                   <p>{t.loadError}</p>
                   <button className="button-primary" onClick={() => {
                     setStatus("loading");
-                    setFilter("all");
+                    setFilter(null);
                     setQuery("");
                     setRequest((value) => value + 1);
                   }}>{t.retry}</button>
                 </div>
               )}
               {status === "ready" && (shown.length === 0 ? (
-                <p className="catalog-state" role="status">{searchTerm ? t.empty : selectedFilter === "all" ? t.empty : t.emptyCategory}</p>
+                <p className="catalog-state" role="status">{searchTerm ? t.empty : t.emptyCategory}</p>
               ) : (
                 <div className="product-grid">
                   {shown.map((product) => (
