@@ -2319,7 +2319,8 @@ html[lang="my"] .promotion-banner h3 { letter-spacing: 0; line-height: 1.5; }
 }
 
 .catalogue-home .promotion-section {
-  padding-block: 4px 28px;
+  /* Campaigns follow the products, without competing with the catalogue hero. */
+  padding-block: 32px 36px;
 }
 .catalogue-home .promotion-grid { gap: 12px; }
 .catalogue-home .promotion-banner {
@@ -2439,7 +2440,7 @@ html[lang="my"] .promotion-banner h3 { letter-spacing: 0; line-height: 1.5; }
   .catalogue-section-heading { align-items: flex-start; flex-direction: column; gap: 6px; margin-bottom: 13px; }
   .catalogue-section-heading h2 { font-size: 23px; }
   .catalogue-section-heading > p { font-size: 12px; }
-  .catalogue-home .promotion-section { padding-block: 0 19px; }
+  .catalogue-home .promotion-section { padding-block: 22px 28px; }
   .catalogue-home .promotion-banner { padding: 15px; }
   .catalogue-home .promotion-banner h3 { font-size: 18px; }
   .catalogue-home .catalogue-products { padding-block: 24px 39px; }

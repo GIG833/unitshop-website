@@ -281,9 +281,6 @@ export function Storefront({
           </section>
         )}
 
-        {/* Up to six real, admin-managed banner slots. No fabricated promotions or images. */}
-        <PromotionBanners locale={locale} />
-
         <section id="featured" className="featured-section catalogue-products" aria-labelledby="featured-title">
           <div className="container">
             <div className="catalogue-section-heading catalogue-products-heading">
@@ -345,6 +342,10 @@ export function Storefront({
             </div>
           </div>
         </section>
+        {/* Admin-managed campaign banner slots follow the first product catalogue.
+            Shopping and filtering stay first; promotions remain editable from admin. */}
+        <PromotionBanners locale={locale} />
+
         <section id="about" className="about-section container">
           <div>
             <p className="eyebrow">{t.aboutEyebrow}</p>
