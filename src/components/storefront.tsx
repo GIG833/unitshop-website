@@ -1,4 +1,5 @@
 "use client";
+import "./holiday-catalogue.css";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Brand } from "./brand";
@@ -13,13 +14,6 @@ import { categoryPresentationIndex } from "@/features/catalog/category-presentat
 import { matchesCatalogueSearch } from "@/features/catalog/search";
 import { dictionaries, type Locale } from "@/lib/i18n/dictionaries";
 
-function Arrow() {
-  return (
-    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  );
-}
 function MenuIcon({ open }: { open: boolean }) {
   return (
     <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -79,10 +73,6 @@ export function Storefront({
     searchHint: "MiFi၊ Router၊ WiFi Card အမည်ဖြင့် ရှာပါ",
     clear: "ရှာဖွေမှု ရှင်းရန်",
     serviceNote: "COD နဲ့ MMQR ဖြင့် မှာယူနိုင်ပါသည်",
-    seasonTag: "UNITSHOP · ပွဲတော်ရာသီ",
-    seasonTitle: "Christmas 2026 & New Year 2027",
-    seasonBody: "နှစ်သစ်အတွက် WiFi နဲ့ နေ့စဉ်သုံးနည်းပညာပစ္စည်းများကို ရှာဖွေကြည့်ရှုပါ။",
-    seasonLink: "ပစ္စည်းများ ကြည့်ရန်",
     catalogueTitle: "ပစ္စည်းများ",
     count: "ခု တွေ့ရှိ",
   } : {
@@ -90,10 +80,6 @@ export function Storefront({
     searchHint: "Search MiFi, routers, WiFi cards...",
     clear: "Clear search",
     serviceNote: "Order with COD or MMQR",
-    seasonTag: "UNITSHOP / HOLIDAY EDITION",
-    seasonTitle: "Christmas 2026 & New Year 2027",
-    seasonBody: "Explore everyday essentials for the season, from portable WiFi to home tech.",
-    seasonLink: "Explore products",
     catalogueTitle: "Shop products",
     count: "results",
   };
@@ -218,10 +204,11 @@ export function Storefront({
           </nav>
         )}
       </header>
-      <main id="main" className="catalogue-home">
+      <main id="main" className={showHoliday ? "catalogue-home holiday-catalogue" : "catalogue-home"}>
         <section className="catalogue-intro container" aria-labelledby="hero-title">
           <div className="catalogue-intro-copy">
-            <h1 id="hero-title">{pageCopy.catalogueTitle}</h1>
+            <h1 id="hero-title">{showHoliday ? <span lang="en">Merry Christmas</span> : pageCopy.catalogueTitle}</h1>
+            {showHoliday && <span className="holiday-ornaments" aria-hidden="true"><i /><i /></span>}
             <div className="catalogue-service-note">
               <span aria-hidden="true" className="catalogue-service-dot" />
               {pageCopy.serviceNote}
@@ -249,7 +236,7 @@ export function Storefront({
           </div>
         </section>
 
-        <section id="featured" className="featured-section catalogue-products" aria-labelledby="hero-title">
+        <section id="featured" className="featured-section catalogue-products" aria-label={pageCopy.catalogueTitle}>
           <div className="container">
             {cart.storageError && <p className="cart-inline-warning" role="alert">{t.cartStorageError}</p>}
             <div className="filters catalogue-filters" role="group" aria-label={t.filter}>
@@ -303,19 +290,6 @@ export function Storefront({
             </div>
           </div>
         </section>
-        {showHoliday && (
-          <section className="catalogue-season container" aria-label={pageCopy.seasonTitle}>
-            <div className="catalogue-season-copy">
-              <p>{pageCopy.seasonTag}</p>
-              <h2>{pageCopy.seasonTitle}</h2>
-              <span>{pageCopy.seasonBody}</span>
-            </div>
-            <a href="#featured" className="catalogue-season-link">
-              {pageCopy.seasonLink}
-              <Arrow />
-            </a>
-          </section>
-        )}
 
         {/* Admin-managed campaign banner slots follow the first product catalogue.
             Shopping and filtering stay first; promotions remain editable from admin. */}
