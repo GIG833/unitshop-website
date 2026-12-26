@@ -15,9 +15,9 @@ type Message = {
 };
 
 export async function POST(request: Request) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
-  const staff = process.env.TELEGRAM_SUPPORT_CHAT_ID;
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const secret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
+  const staff = process.env.TELEGRAM_SUPPORT_CHAT_ID?.trim();
   if (!token || !secret || !staff) return new Response(null, { status: 503 });
   const received = Buffer.from(request.headers.get("x-telegram-bot-api-secret-token") || "");
   const expected = Buffer.from(secret);
