@@ -64,10 +64,10 @@ export async function POST(request: Request) {
       await send(id, "မေးခွန်းကို ဆိုင်ဆီ ပို့ပေးထားပါပြီဗျ။ ဒီ Chat ထဲမှာ ပြန်လည်ဖြေကြားပေးပါမယ်။");
       return new Response(null);
     }
-    let answer = photo ? undefined : faq(question);
+    let answer = photo ? undefined : faq(question, previous);
     if (/^\/start(?: |$)|^\/help$/i.test(question) && !photo) {
       await send(id, "မင်္ဂလာပါဗျ။ စက်ပုံလေး ပို့ပြီး ဈေးမေးလို့ရပါတယ်။ အောက်ကနေလည်း နှိပ်ရွေးနိုင်ပါတယ်။",
-        [["Router ဈေးပြပါ", "သယ်သုံးဖို့ WiFi"], ["ဆိုင်ကိုမေးပေးပါ"]]);
+        [["Router ဈေးပြပါ", "သယ်သုံးဖို့ WiFi"], ["WiFi ကတ်ဈေး", "Unlimited ကတ်ဈေး"], ["ဆိုင်လိပ်စာ", "ပို့ဆောင်ချိန်"], ["ဆိုင်ကိုမေးပေးပါ"]]);
       return new Response(null);
     }
     const conversational = !answer;
@@ -77,6 +77,7 @@ export async function POST(request: Request) {
           auth: { persistSession: false, autoRefreshToken: false },
         });
         const catalog = await loadCatalog(client);
+        catalog.products = catalog.products.filter(p => p.price > 0);
         if (!photo) answer = shoppingAnswer(question, catalog, previous) || productAnswer(question, catalog.products);
         if (!answer || answer.includes("ဆိုင်က စစ်ပေးစေချင်ရင်")) {
           answer = await aiShopping(question, catalog, token, photo) || answer;
@@ -92,7 +93,7 @@ export async function POST(request: Request) {
     }
     if (!answer || answer.includes("ဆိုင်က စစ်ပေးစေချင်ရင်")) {
       const summary = answer?.split("\n\n")[0] || "ဘာလေး ကြည့်ချင်လဲဗျ။ အောက်ကနေ နှိပ်ရွေးလို့ရပါတယ်။";
-      await send(id, summary, [["Router ဈေးပြပါ", "သယ်သုံးဖို့ WiFi"], ["ဆိုင်ကိုမေးပေးပါ — " + question.slice(0, 110)]]);
+      await send(id, summary, [["Router ဈေးပြပါ", "သယ်သုံးဖို့ WiFi"], ["WiFi ကတ်ဈေး", "Unlimited ကတ်ဈေး"], ["ဆိုင်လိပ်စာ", "ပို့ဆောင်ချိန်"], ["ဆိုင်ကိုမေးပေးပါ — " + question.slice(0, 110)]]);
     } else if (answer.endsWith("သယ်သုံးဖို့လား?")) {
       await send(id, answer, [["အိမ်သုံးဖို့", "သယ်သုံးဖို့"]]);
     } else {
