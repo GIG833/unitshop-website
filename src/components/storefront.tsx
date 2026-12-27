@@ -141,24 +141,27 @@ export function Storefront({
                 </>
               )}
             </Link>
+            <a className="header-chat" href="https://t.me/UnitShopMMBot" target="_blank" rel="noopener noreferrer">
+              {locale === "my" ? "ဆိုင်ကိုမေးရန်" : "Chat with us"}
+            </a>
             <div
               className="language-switch"
               role="group"
               aria-label={t.language}
             >
               <button
-                lang="my"
-                aria-pressed={locale === "my"}
-                onClick={() => setLocale("my")}
-              >
-                မြန်မာ
-              </button>
-              <button
                 lang="en"
                 aria-pressed={locale === "en"}
                 onClick={() => setLocale("en")}
               >
                 EN<span className="sr-only"> English</span>
+              </button>
+              <button
+                lang="my"
+                aria-pressed={locale === "my"}
+                onClick={() => setLocale("my")}
+              >
+                မြန်မာ
               </button>
             </div>
             <button

@@ -1,6 +1,5 @@
 "use client";
 
-import "./product-chat.css";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { loadPublicProduct } from "@/features/catalog/public-client";
@@ -73,17 +72,9 @@ export function AddToCart({
         onClick={() => void add()}
         aria-label={isCard && productName ? `${t.addToCart}: ${productName}` : t.addToCart}
       >
+        {isCard && <span aria-hidden="true" className="quick-add-icon">＋</span>}
         {status === "adding" ? t.cartChecking : t.addToCart}
       </button>
-      <a
-        className="product-chat-link"
-        href="https://t.me/UnitShopMMBot"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={locale === "my" ? "Telegram မှ ဆိုင်ကို မေးရန်" : "Chat with us on Telegram"}
-      >
-        {locale === "my" ? "ဆိုင်ကိုမေးရန်" : "Chat with us"}
-      </a>
       {!isCard && (
         <Link className="text-link" href={`/cart?lang=${locale}`}>
           {t.viewCart}

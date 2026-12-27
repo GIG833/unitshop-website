@@ -2460,3 +2460,29 @@ html[lang="my"] .promotion-banner h3 { letter-spacing: 0; line-height: 1.5; }
   .catalogue-home .product-card .product-copy .product-price { font-size: 13px; }
   .catalogue-home .product-card .product-copy h3 { font-size: 12px; }
 }
+
+.catalogue-header .header-chat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #1559da;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.45;
+}
+.catalogue-header .header-chat:focus-visible { outline: 3px solid #83aaff; outline-offset: 2px; }
+@media (max-width: 560px) {
+  .catalogue-header .header-chat { padding-inline: 6px; font-size: 11px; }
+}
+@media (max-width: 390px) {
+  .catalogue-header .header-actions { gap: 3px; }
+  .catalogue-header .header-chat { max-width: 49px; }
+}
+@media (max-width: 345px) {
+  .catalogue-header .brand > span:last-child { display: none; }
+}

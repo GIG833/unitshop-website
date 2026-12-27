@@ -90,7 +90,7 @@ export function OrderConfirmation({
       </a>
       <header className="header">
         <div className="container header-inner">
-          <Link href={`/?lang=${locale}`} aria-label="UNITSHOP"><Brand /></Link>
+          <Link href={`/?locale=${locale}`} aria-label="UNITSHOP"><Brand /></Link>
           <div className="language-switch" role="group" aria-label="Language">
             <button lang="my" aria-pressed={my} onClick={() => setLocale("my")}>မြန်မာ</button>
             <button lang="en" aria-pressed={!my} onClick={() => setLocale("en")}>EN</button>
@@ -165,7 +165,7 @@ export function OrderConfirmation({
               <Link className="text-link" href={`/my-orders?lang=${locale}`}>
                 {my ? "ကျွန်ုပ်၏ အော်ဒါများ ကြည့်ရန်" : "View My Orders"}
               </Link>
-              <Link className="text-link" href={`/?lang=${locale}#featured`}>
+              <Link className="text-link" href={`/?locale=${locale}#featured`}>
                 {my ? "ဆက်လက်ဈေးဝယ်ရန်" : "Continue shopping"}
               </Link>
             </div>

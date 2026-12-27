@@ -22,14 +22,14 @@ export function MyOrders({ initialLocale }: { initialLocale: Locale }) {
   }, [retry]);
   return <>
     <header className="header"><div className="container header-inner">
-      <Link href={`/?lang=${locale}`} aria-label="UNITSHOP"><Brand /></Link>
+      <Link href={`/?locale=${locale}`} aria-label="UNITSHOP"><Brand /></Link>
       <div className="language-switch" role="group" aria-label="Language">
         <button aria-pressed={my} onClick={() => setLocale("my")}>မြန်မာ</button>
         <button aria-pressed={!my} onClick={() => setLocale("en")}>EN</button>
       </div>
     </div></header>
     <main className="container product-detail-main">
-      <Link className="text-link detail-back" href={`/?lang=${locale}`}>← {my ? "ပင်မစာမျက်နှာ" : "Back to shop"}</Link>
+      <Link className="text-link detail-back" href={`/?locale=${locale}`}>← {my ? "ပင်မစာမျက်နှာ" : "Back to shop"}</Link>
       <h1 className="cart-title">{my ? "ကျွန်ုပ်၏ အော်ဒါများ" : "My Orders"}</h1>
       <p className="checkout-notice">{my ? "ဤ Browser တွင် တင်ခဲ့သော အော်ဒါများကိုသာ ပြသပါသည်။ Browser Data ဖျက်ခြင်း သို့မဟုတ် ဖုန်းပြောင်းခြင်းကြောင့် အော်ဒါများ ပြန်မပေါ်နိုင်ပါ။" : "Orders from this browser's guest session only. Clearing browser data or switching devices may make past orders inaccessible."}</p>
       {state.loading ? <p role="status">{my ? "အော်ဒါများ ရယူနေသည်…" : "Loading orders…"}</p> :

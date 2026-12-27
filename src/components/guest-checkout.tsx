@@ -268,7 +268,7 @@ export function GuestCheckout({ initialLocale }: { initialLocale: Locale }) {
       </a>
       <header className="header">
         <div className="container header-inner">
-          <Link href={`/?lang=${locale}`} aria-label="UNITSHOP">
+          <Link href={`/?locale=${locale}`} aria-label="UNITSHOP">
             <Brand />
           </Link>
           <div className="language-switch" role="group" aria-label={t.language}>

@@ -3,8 +3,8 @@ import { isHolidaySeason } from "@/features/storefront/holiday-season";
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ lang?: string }>;
+  searchParams: Promise<{ locale?: string }>;
 }) {
-  const { lang } = await searchParams;
-  return <Storefront initialLocale={lang === "my" ? "my" : "en"} showHoliday={isHolidaySeason()} />;
+  const { locale } = await searchParams;
+  return <Storefront initialLocale={locale === "my" ? "my" : "en"} showHoliday={isHolidaySeason()} />;
 }

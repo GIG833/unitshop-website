@@ -28,7 +28,7 @@ export function ShoppingCart({ initialLocale }: { initialLocale: Locale }) {
       </a>
       <header className="header">
         <div className="container header-inner">
-          <Link href={`/?lang=${locale}`} aria-label="UNITSHOP">
+          <Link href={`/?locale=${locale}`} aria-label="UNITSHOP">
             <Brand />
           </Link>
           <div className="language-switch" role="group" aria-label={t.language}>
@@ -52,7 +52,7 @@ export function ShoppingCart({ initialLocale }: { initialLocale: Locale }) {
       <main id="cart-main" className="container product-detail-main">
         <Link
           className="text-link detail-back"
-          href={`/?lang=${locale}#featured`}
+          href={`/?locale=${locale}#featured`}
         >
           ← {t.backToProducts}
         </Link>

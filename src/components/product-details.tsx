@@ -29,7 +29,7 @@ export function ProductDetails({
   const [request, setRequest] = useState(0);
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const t = dictionaries[locale];
-  const backUrl = `/?lang=${locale}#featured`;
+  const backUrl = `/?locale=${locale}#featured`;
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
