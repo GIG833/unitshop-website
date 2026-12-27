@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { aiShopping, safeText, recent, renderPlan } from "../src/features/telegram/assistant.ts";
+import { aiShopping, contextAdvice, conversationReply, safeText, recent, renderPlan } from "../src/features/telegram/assistant.ts";
 import { faq } from "../src/features/telegram/support.ts";
 
 const products=[{id:8,name_en:"DNXT M20",price:220000,is_active:true},{id:9,name_en:"M27",price:100,is_active:false}];
@@ -25,7 +25,7 @@ test("gateway is capped and fails closed", async t=>{
   const mock=t.mock.method(globalThis,"fetch",async(url,opt)=>{
     assert.equal(url,"https://example.org/v1/chat/completions");
     const data=JSON.parse(opt.body);
-    assert.equal(data.max_completion_tokens,120);
+    assert.equal(data.max_completion_tokens,320);
     assert.ok(!data.messages[1].content.includes("M27"));
     assert.ok(data.messages[1].content.includes("ကားပေါ်"));
     return Response.json({choices:[{message:{content:'{"ids":[8,9]}'}}]});
@@ -54,4 +54,22 @@ test("unbranded LTE Powerbank box narrows by capacity and excludes accessories",
   }
   assert.equal(renderPlan({label:"10000mAh power bank"},rows,true,faq),undefined);
   assert.match(renderPlan({label:"WiFi 6 20,000mAh"},rows,true,faq),/Model/);
+});
+
+test("Yankin follow-up gets advice and cannot loop on the township question",async()=>{
+  const last=faq("အိမ်ထဲမှာ လိုင်းသိပ်မကောင်းဘူး အဆင်ပြေမလား");
+  const text="ရန်ကင်းပါ ။ အပြင်မှာလိုင်းကောင်းတယ် အိမ်ထဲမကောင်းတာ";
+  const rows=[{speaker:"bot",body:last},{speaker:"customer",body:"အိမ်ထဲမှာ လိုင်းသိပ်မကောင်းဘူး"}];
+  const q={select(){return q},eq(){return q},neq(){return q},gte(){return q},order(){return q},limit(){return {data:rows}}};
+  const {history}=await recent({from:()=>q},22,"key");
+  assert.ok(history.includes("asked "+last));
+  assert.equal(conversationReply({reply:last},[],history,faq),undefined);
+  assert.equal(conversationReply({reply:"ဘယ်မြို့နယ်ပါလဲရှင့်။"},[],history,faq),undefined);
+  assert.match(contextAdvice(text,history,last),/ပြတင်းပေါက်/);
+  assert.doesNotMatch(contextAdvice(text,history,last),/မြို့နယ်/);
+  const reply="ရန်ကင်းမှာ အပြင်ဘက်လိုင်းကောင်းရင် ပြတင်းပေါက်နားမှာ အရင်စမ်းကြည့်ပါရှင့်။";
+  assert.equal(conversationReply({reply},[],history,faq),reply);
+  assert.equal(conversationReply({reply:"ဈေးက ၅ သိန်းပါ"},[],history,faq),undefined);
+  assert.equal(conversationReply({reply:"အော်ဒါအတည်ပြုပြီးပါပြီ"},[],history,faq),undefined);
+  assert.match(conversationReply({reply:"သယ်သုံးချင်ရင် ဒီစက်လေးကြည့်ပါရှင့်။",ids:[8]},products,history,faq),/220,000/);
 });
