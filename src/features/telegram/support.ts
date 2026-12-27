@@ -34,6 +34,20 @@ const rules: [RegExp, string][] = [
   [/(package|ဒေတာ|data|ပက်ကေ့).*(ရွေး|ဘယ်လောက်သုံး|သင့်)/, "ဗီဒီယိုကြည့်တာ၊ CCTV နဲ့ Laptop ချိတ်တာပေါ်မူတည်ပြီး ဒေတာလိုအပ်ချက် ကွာပါတယ်။ တစ်လမှာ လူဘယ်နှယောက် သုံးမလဲရှင့်။"],
 ];
 
+function mobility(q:string, previous:string) {
+  const moving = /နေရာ(စုံ|စံု|တိုင်း|မရွေး|အနှံ့|မဆို)|ဘယ်နေရာ.*(မဆို|ဖြစ်ဖြစ်|သုံး)|ဘယ်သွားသွား|ဘယ်မြို့.*(မဆို|သုံး)|မြို့(စုံ|ပြောင်း|နယ်ပြောင်း)|တစ်?မြို့ကနေတစ်?မြို့|နယ်(သွား|ယူသွား)|နိုင်ငံအနှံ့|တစ်?နိုင်ငံလုံး|သွားလေရာ|အိမ်ပြောင်း|တစ်?နေရာတည်းပဲ|ယူသွား.*(ရလား|ရမလား|သုံး)|သယ်သွား.*(ရလား|ရမလား)|location(un)?lock|နေရာ(ပြောင်း|ရွှေ့|ကန့်သတ်|ကန့်သတ်)|ရွှေ့.*(ရလား|မရ|သုံး)/.test(q);
+  if(!moving || /ပို့|deli|ဘယ်မှာထား|ဈေး|စျေး|ပြည်ပ|နိုင်ငံခြား/.test(q)) return;
+  if(/လိုင်း.*(မိ|ကောင်း|ရလား|ရမလား)|signal|coverage|speed|ဆွဲအား/.test(q))
+    return "နေရာရွှေ့သုံးလို့ရပေမယ့် နေရာတိုင်း လိုင်းမိမယ်လို့ အာမမခံနိုင်ပါရှင့်။ သုံးမယ့်မြို့နယ်နဲ့ SIM အမျိုးအစားလေး ပြောပေးပါနော်။";
+  if(/ကတ်|ကဒ်|sim|mytel|မိုင်တယ်/.test(q) || /Mytel Minibus/.test(previous) && !/router|mifi|စက်/.test(q))
+    return "စက်ကို ရွှေ့သုံးလို့ရပေမယ့် ကတ်အလိုက် နေရာကန့်သတ်ချက် ရှိနိုင်ပါတယ်ရှင့်။ ဘယ်ကတ်နဲ့ ဘယ်မြို့နယ်မှာ သုံးမှာလဲရှင့်။";
+  const portable=/mifi|အိတ်ဆောင်/.test(q) || (!/router/.test(q) && /mifi/i.test(previous));
+  return (portable ? "MiFi ကို ခရီးသွားရင် သယ်သုံးလို့ရပါတယ်ရှင့်။" :
+    "ယူသွားပြီး နေရာရွှေ့သုံးလို့ရပါတယ်ရှင့်။ UnitShop က Router တွေက Location Unlock ပါ။") +
+    (/တိုင်|antenna/.test(q)?" တိုင်ပါတာနဲ့ နေရာကန့်သတ်တာ မဆိုင်ပါဘူး။":"") +
+    " သွားမယ့်နေရာမှာ ကိုယ်သုံးတဲ့ SIM လိုင်းမိဖို့နဲ့ ကတ်က အဲဒီနေရာမှာ သုံးခွင့်ရှိဖို့ လိုပါတယ်။";
+}
+
 export function faq(input: string, previous = ""): string | undefined {
   const text = input.trim().toLowerCase();
 
@@ -46,6 +60,8 @@ export function faq(input: string, previous = ""): string | undefined {
   if (/deli|ပို့ပေး|ပို့ရင်|ဘယ်နှ.*ရက်|ဘယ်လောက်ကြာ|ပို့ဆောင်/.test(q) && !/ပို့ခ|delifee|deliveryfee|package|သက်တမ်း|အာမခံ/.test(q))
     return (cod ? "အိမ်ရောက်ငွေချေ ရပါတယ်ရှင့်။\n" : "") + "ရန်ကုန်မြို့တွင်း ၂–၃ ရက်၊ နယ်ဘက် ၂–၄ ရက်ခန့် ကြာပါတယ်ရှင့်။";
   if (cod && !/mmqr/.test(q)) return "အိမ်ရောက်ငွေချေ ရပါတယ်ရှင့်။ Website မှာ မှာတဲ့အခါ COD ကို ရွေးပေးပါ။";
+  const travel=mobility(q,previous);
+  if(travel) return travel;
   if (/unlimited|အန်လီမိတက်|အကန့်အသတ်မဲ့|အကန့်အသတ်မဲ့/.test(q) || (previous.includes("Unlimited —") && /သက်တမ်း|ဘယ်နှgb|ကန့်သတ်|10gb/.test(q))) {
     if (/ကန့်သတ်ချက်|ကန့်သတ်ချက်|10gb|ဘယ်နှgb|ဘယ်လောက်gb|ကုန်ရင်|တစ်နေ့|နေ့စဉ်|ဆိုတာ/.test(q))
       return "နေ့စဉ် 10 GB အစီအစဉ်မှာ 10 GB ပြည့်ရင် 2 Mbps နဲ့ ဆက်သုံးနိုင်ပါတယ်။ ကိုယ်ရွေးထားတဲ့ကတ်မှာ ဒီစည်းကမ်း အကျုံးဝင်မဝင် ဆိုင်နဲ့ စစ်ပေးပါရှင့်။";
@@ -193,6 +209,7 @@ function asksPair(q:string) {
 
 export function bundleQuery(input:string,history:string[],previous:string) {
   const q=compact(input);
+  if(mobility(q,previous)) return;
   if(single.test(q) || /unlimited|အန်လီ|အကန့်အသတ်မဲ့|သက်တမ်း|ပြန်လဲ|အာမခံ|ပို့ခ|လိပ်စာ|ငွေ|cod|mmqr|ထည့်|ထည့်|စိုက်|ဘယ်လို|မရဘူး|ပြင်ပေး|refund/.test(q)) return;
   const prior:string[]=[];
   for (const h of history.slice().reverse()) {

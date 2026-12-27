@@ -42,3 +42,13 @@ test("do not carry old selection into unrelated, ambiguous or standalone request
   assert.doesNotMatch(ask("M999 နဲ့ ATOM ကတ်ယူမယ်",[third]),/195,000/);
   assert.match(ask("Robot MiFi + WiFi Card"),/ဘယ်ကတ်/);
 });
+test("natural mobility questions after a bundle never repeat prices",()=>{
+  for(const s of ["နေရာစုံယူသွားလို့ရလား","နေရာစံု ယူသွားလို့ရလား","ဘယ်သွားသွားရလား","မြို့ပြောင်းသုံးလို့ရမလား","ရွာကိုယူသွားလို့ရလား","စက်က နေရာမရွေး သုံးရလား"]){
+    assert.equal(bundleQuery(s,[third],"Robot MiFi တွဲဈေး"),undefined);
+    assert.match(faq(s,"Robot MiFi တွဲဈေး"),/ခရီး/);
+    assert.match(faq(s),/Location Unlock/);
+  }
+  assert.match(faq("နေရာတိုင်း လိုင်းမိလား"),/အာမမခံ/);
+  assert.match(faq("Mytel ကတ် မြို့ပြောင်းသုံးလို့ရလား"),/ကန့်သတ်/);
+  assert.match(faq("နေရာစုံပို့ပေးလား"),/ရက်/);
+});
