@@ -2478,6 +2478,7 @@ html[lang="my"] .promotion-banner h3 { letter-spacing: 0; line-height: 1.5; }
 .catalogue-header .header-chat:focus-visible { outline: 3px solid #83aaff; outline-offset: 2px; }
 @media (max-width: 560px) {
   .catalogue-header .header-chat { padding-inline: 6px; font-size: 11px; }
+  .catalogue-header .header-actions .cart-shortcut { flex: 0 0 auto; }
 }
 @media (max-width: 390px) {
   .catalogue-header .header-actions { gap: 3px; }
