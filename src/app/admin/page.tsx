@@ -67,6 +67,11 @@ export default function AdminDashboard() {
 
         <div className="mt-8 grid gap-5 md:grid-cols-2">
           <section className="rounded-xl border bg-white p-6 shadow-sm">
+            <h2 className="text-xl font-semibold">Telegram Support</h2>
+            <p className="mt-2 text-slate-600">Customer မေးခွန်းများနှင့် စကားပြောမှတ်တမ်းများ</p>
+            <Link href="/admin/telegram" className="mt-5 inline-block rounded-lg bg-blue-600 px-5 py-3 text-white">စကားပြောမှတ်တမ်း ကြည့်ရန်</Link>
+          </section>
+          <section className="rounded-xl border bg-white p-6 shadow-sm">
             <h2 className="text-xl font-semibold">Product Management</h2>
             <p className="mt-2 text-slate-600">Add and edit products, photos, pricing and availability.</p>
             <Link href="/admin/products" className="mt-5 inline-block rounded-lg bg-blue-600 px-5 py-3 text-white hover:bg-blue-700">

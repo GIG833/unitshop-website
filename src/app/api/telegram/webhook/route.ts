@@ -3,10 +3,13 @@ import { createClient } from "@supabase/supabase-js";
 import { loadCatalog } from "@/features/catalog/data";
 import { faq, productAnswer, shoppingAnswer, handoff, offerHelp } from "@/features/telegram/support";
 
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { aiShopping } from "@/features/telegram/assistant";
 
 type Message = {
-  chat: { id: number; type: string };
+  message_id: number;
+  date: number;
+  chat: { id: number; type: string; first_name?: string; last_name?: string; username?: string };
   from?: { id: number; is_bot?: boolean };
   text?: string;
   caption?: string;
@@ -24,16 +27,30 @@ export async function POST(request: Request) {
   if (received.length !== expected.length || !timingSafeEqual(received, expected))
     return new Response(null, { status: 403 });
 
+  const { message }: { message?: Message } = await request.json();
+  if (!message?.chat || message.from?.is_bot) return new Response(null);
+  const eventKey = message.chat.id + "/" + message.message_id;
+  const db = process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.NEXT_PUBLIC_SUPABASE_URL ? createServerSupabaseClient() : null;
+  let outcome: "answered" | "unanswered" | "handoff" = "answered";
+
   async function send(chat: number | string, text: string, prompt: boolean | string[][] = false) {
     const response = await fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chat, text, ...(Array.isArray(prompt) ? {reply_markup: {keyboard:prompt.map(row=>row.map(text=>({text}))),resize_keyboard:true,one_time_keyboard:true}} : prompt ? {reply_markup: {force_reply: true}} : {}), link_preview_options: { is_disabled: true } }),
     });
     if (!response.ok) throw new Error("Telegram delivery failed");
+    if (!db || String(chat) === staff) return;
+    const staffReply = String(message?.chat.id) === staff;
+    const saved = await db.from("telegram_support_events").upsert({
+      event_key: eventKey + "/reply", chat_id: chat, speaker: staffReply ? "staff" : "bot", body: text,
+    }, { onConflict: "event_key", ignoreDuplicates: true });
+    if (saved.error) console.error("Telegram reply history unavailable", saved.error.code);
+    if (!staffReply) {
+      const updated = await db.from("telegram_support_events").update({ outcome }).eq("event_key", eventKey);
+      if (updated.error) console.error("Telegram question status unavailable", updated.error.code);
+    }
   }
 
-  const { message }: { message?: Message } = await request.json();
-  if (!message?.chat || message.from?.is_bot) return new Response(null);
   const text = (message.text || message.caption)?.trim();
   if (String(message.chat.id) === staff) {
     const reply = message.reply_to_message;
@@ -44,7 +61,15 @@ export async function POST(request: Request) {
     const id = message.chat.id;
     const photo = message.photo?.at(-1)?.file_id;
     const question = text || (photo ? "ပုံထဲက ပစ္စည်းဈေး မေးထားပါတယ်။" : "");
+    const questionKey = !photo && text ? text.normalize("NFC").toLowerCase().replace(/\s+/g, " ").slice(0,4000) : null;
+    const recorded = await db?.from("telegram_support_events").upsert({
+      event_key: eventKey, chat_id: id, speaker: "customer", body: text || (photo ? "[ဓာတ်ပုံ]" : "[မီဒီယာ]"),
+      question_key: questionKey, display_name: [message.chat.first_name, message.chat.last_name].filter(Boolean).join(" ") || message.chat.username || null,
+      created_at: new Date(message.date * 1000).toISOString(),
+    }, { onConflict: "event_key", ignoreDuplicates: true });
+    if (recorded?.error) console.error("Telegram question history unavailable", recorded.error.code);
     if (!question) {
+      outcome = "unanswered";
       await send(id, "ရှာနေတဲ့စက်ပုံလေး ပို့ပေးလို့ရပါတယ်ဗျ။");
       return new Response(null);
     }
@@ -59,6 +84,7 @@ export async function POST(request: Request) {
       if (!response.ok) throw new Error("Telegram photo handoff failed");
     }
     if (inquiry) {
+      outcome = "handoff";
       if (photo) await relayPhoto(photo);
       else await send(staff, "UnitShop inquiry #" + id + "\n" + inquiry.slice(0, 3900));
       await send(id, "မေးခွန်းကို ဆိုင်ဆီ ပို့ပေးထားပါပြီဗျ။ ဒီ Chat ထဲမှာ ပြန်လည်ဖြေကြားပေးပါမယ်။");
@@ -69,6 +95,10 @@ export async function POST(request: Request) {
       await send(id, "မင်္ဂလာပါဗျ။ စက်ပုံလေး ပို့ပြီး ဈေးမေးလို့ရပါတယ်။ အောက်ကနေလည်း နှိပ်ရွေးနိုင်ပါတယ်။",
         [["Router ဈေးပြပါ", "သယ်သုံးဖို့ WiFi"], ["WiFi ကတ်ဈေး", "Unlimited ကတ်ဈေး"], ["ဆိုင်လိပ်စာ", "ပို့ဆောင်ချိန်"], ["ဆိုင်ကိုမေးပေးပါ"]]);
       return new Response(null);
+    }
+    if (questionKey && db) {
+      const learned = await db.from("telegram_support_answers").select("answer").eq("question_key", questionKey).maybeSingle();
+      if (learned.data) { await send(id, learned.data.answer); return new Response(null); }
     }
     const conversational = !answer;
     if (!answer) {
@@ -87,11 +117,13 @@ export async function POST(request: Request) {
       }
     }
     if (photo && !answer) {
+      outcome = "handoff";
       await relayPhoto(photo);
       await send(id, "ပုံလေး ရထားပါတယ်ဗျ။ ဆိုင်က မော်ဒယ်နဲ့ ဈေးကို စစ်ပြီး ဒီမှာ ပြန်ဖြေပေးပါမယ်။");
       return new Response(null);
     }
     if (!answer || answer.includes("ဆိုင်က စစ်ပေးစေချင်ရင်")) {
+      outcome = "unanswered";
       const summary = answer?.split("\n\n")[0] || "ဘာလေး ကြည့်ချင်လဲဗျ။ အောက်ကနေ နှိပ်ရွေးလို့ရပါတယ်။";
       await send(id, summary, [["Router ဈေးပြပါ", "သယ်သုံးဖို့ WiFi"], ["WiFi ကတ်ဈေး", "Unlimited ကတ်ဈေး"], ["ဆိုင်လိပ်စာ", "ပို့ဆောင်ချိန်"], ["ဆိုင်ကိုမေးပေးပါ — " + question.slice(0, 110)]]);
     } else if (answer.endsWith("သယ်သုံးဖို့လား?")) {
