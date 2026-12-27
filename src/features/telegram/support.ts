@@ -171,3 +171,91 @@ export function shoppingAnswer(input: string, catalog: {products: Product[]; cat
   return lead + feature + " WiFi စက်တွေထဲက ဈေးသက်သာတဲ့ဘက်က စပြီး ပြပေးထားပါတယ်ဗျ။\n\n" +
     products.slice(0,3).map(p => p.name_en + " — " + p.price.toLocaleString("en-US") + " ကျပ်\n" + shop + "/products/" + p.id).join("\n\n");
 }
+
+
+// A device plus a SIM is a two-item quote. Resolve it before the card FAQ.
+const compact = (s:string) => s.toLowerCase().replace(/[၀-၉]/g,d=>String(d.charCodeAt(0)-4160)).replace(/[\s၊။,?+\u200b-]/g,"");
+const cardWords = /ကတ်|ကဒ်|ကပ်|ဆင်းမ်|ဆင်းကတ်|sim|card|flexinet|မိုင်တယ်ကဒ|minibus|supernet/;
+const deviceWords = /စက်|mifi|router|robot|ရိုဘော့|ရိုဘုတ်|မိုင်ဖိုင်|[a-z]+\d{2,}/;
+const pairWords = /တွဲ|တစ်ခါတည်း|တခါတည်း|ပေါင်း|အပါ|အတွဲ|နှစ်ခုလုံး|နှစ်မျိုးလုံး|စုံလိုက်|အစုံ|bundle|combo/;
+const single = /သီးသန|မဟုတ်|မလို|ရှိပြီး|ကတ်ပဲ|ကဒ်ပဲ|စက်ပဲ|ကတ်ချည်း|စက်ချည်း|only|ကတ်မပါ|ကဒ်မပါ/;
+const carriers = [
+  {name:"ATOM Flexinet",match:/atom|အက်တမ်|အက်တောမ်|flexinet/,sku:/flexinet/},
+  {name:"Mytel Minibus",match:/mytel|မိုင်တယ်|မိုင်တဲ|minibus/,sku:/minibus/},
+  {name:"U9 Supernet Lite",match:/u9|ယူနိုင်း|supernet/,sku:/supernetlite/}
+];
+
+function asksPair(q:string) {
+  return !single.test(q) && ((cardWords.test(q) && (pairWords.test(q) ||
+    (deviceWords.test(q) && /နဲ့|နှင့်|ယူ|ဝယ်|ဘယ်လောက်|ဈေး|စျေး|ပါလား|ပါပြီး|and/.test(q)))) ||
+    (deviceWords.test(q) && /တွဲ|အစုံ|bundle|combo/.test(q)));
+}
+
+export function bundleQuery(input:string,history:string[],previous:string) {
+  const q=compact(input);
+  if(single.test(q) || /unlimited|အန်လီ|အကန့်အသတ်မဲ့|သက်တမ်း|ပြန်လဲ|အာမခံ|ပို့ခ|လိပ်စာ|ငွေ|cod|mmqr|ထည့်|ထည့်|စိုက်|ဘယ်လို|မရဘူး|ပြင်ပေး|refund/.test(q)) return;
+  const prior:string[]=[];
+  for (const h of history.slice().reverse()) {
+    if(h.startsWith("shown IDs ") || h.startsWith("asked ")) continue;
+    const old=compact(h);
+    if(single.test(old) || /unlimited|အာမခံ|ပို့ခ|လိပ်စာ|ငွေ/.test(old)) break;
+    prior.push(old);
+  }
+  const explicit=asksPair(q) || (input.includes("+") && deviceWords.test(q) && cardWords.test(q));
+  const continuation=prior.some(asksPair) || /စက်နဲ့ကတ်|တွဲဈေး/.test(previous);
+  const follow=carriers.some(c=>c.match.test(q)) || deviceWords.test(q) || /ဘယ်လောက်|ဈေး|စျေး|စုစုပေါင်း|ပထမ|ဒုတိယ/.test(q);
+  if(!explicit && (cardWords.test(q) && !deviceWords.test(q) && /ဈေး|စျေး|ဘယ်လောက်/.test(q))) return;
+  if(!explicit && !(continuation && follow)) return;
+  return {q,prior,previous};
+}
+
+export function bundleAnswer(request:NonNullable<ReturnType<typeof bundleQuery>>, catalog:{products:Product[];categories:{id:number;name_en:string}[]}) {
+  const {q,prior,previous}=request;
+  const group=(p:Product)=>catalog.categories.find(c=>c.id===p.category_id)?.name_en.trim().toLowerCase();
+  const active=catalog.products.filter(p=>p.is_active && Number(p.price)>0);
+  const devices=active.filter(p=>["mifi","routers"].includes(group(p)||""));
+  const byModel=(s:string)=>devices.filter(p=>{
+    const name=compact(p.name_en);
+    if(name.includes("robot")) return /robot|ရိုဘော့|ရိုဘုတ်/.test(s);
+    if(name.includes("minipro")) return /minipro/.test(s);
+    const codes=p.name_en.toLowerCase().match(/\b[a-z]+\d+[a-z]*\b/g)||[];
+    return codes.some(code=>new RegExp("(?<![a-z0-9])"+code+"(?![0-9])").test(s.replace(/mifi|router|dnxt/g,""))) ||
+      (s.includes("3000mah") && name==="mifi3000mah");
+  });
+  let models=byModel(q);
+  const named=/[a-z]+\d{2,}|robot|ရိုဘော့|ရိုဘုတ်|mini(pro)?|\d+mah/.test(q.replace(/u9|wifi6/g,""));
+  if(!models.length && !named) {
+    const links=[...previous.matchAll(/unitshopmm\.com\/products\/(\d+)/g)].map(m=>Number(m[1]));
+    const shown=links.map(id=>devices.find(p=>p.id===id)).filter(p=>p!==undefined);
+    if(shown.length===1 || /ပထမ|ဒုတိယ/.test(q)) models=shown.slice(/ဒုတိယ/.test(q)?1:0,/ဒုတိယ/.test(q)?2:1);
+    else if(!shown.length && previous.includes("ဘယ်ကတ်နဲ့ တွဲ")) models=byModel(compact(previous));
+    else if(!shown.length) for(const h of prior) {
+      models=byModel(h);
+      if(models.length) break;
+    }
+  }
+  let selected=carriers.filter(c=>c.match.test(q));
+  if(!selected.length && previous.includes("ကတ်ကို ဘယ်စက်လေး")) selected=carriers.filter(c=>c.match.test(compact(previous)));
+  if(!selected.length) for(const h of prior) {
+    selected=carriers.filter(c=>c.match.test(h));
+    if(selected.length) break;
+  }
+  if(/(?:[2-9]|နှစ်|သုံး|လေး)(?:လုံး|ကတ်|ကဒ်)/.test(q)) return "စက်နဲ့ကတ် တွဲဈေးတွက်ဖို့ စက်တစ်လုံးနဲ့ ကတ်တစ်ကတ်စီ ယူမှာလားရှင့်။";
+  if(models.length!==1) return (selected.length===1?selected[0].name+" ကတ်ကို ":"စက်နဲ့ကတ် တွဲဝယ်လို့ရပါတယ်ရှင့်။ ")+
+    "ဘယ်စက်လေးနဲ့ တွဲချင်ပါသလဲရှင့်။ "+devices.filter(p=>/robot|m212/i.test(p.name_en)).map(p=>/robot/i.test(p.name_en)?"Robot MiFi":"M212").join(" / ");
+  const device=models[0];
+  const title=/robot/i.test(device.name_en)?"Robot MiFi":/\bM212\b/i.test(device.name_en)?"M212 MiFi":device.name_en;
+  if(selected.length!==1) return title+" ကို ဘယ်ကတ်နဲ့ တွဲချင်ပါသလဲရှင့်။ ATOM၊ Mytel၊ U9 ထဲက ကိုယ့်နေရာမှာ လိုင်းကောင်းတာလေး ပြောပေးပါနော်။";
+  const carrier=selected[0];
+  const cards=active.filter(p=>group(p)==="wifi cards" && carrier.sku.test(compact(p.name_en)) && !/unlimited/i.test(p.name_en));
+  if(cards.length!==1 || /exclusive|bundle|included sim|sim included/i.test(device.description_en||""))
+    return offerHelp(q,"ဒီစက်နဲ့ကတ် တွဲသုံးနိုင်မနိုင်နဲ့ ဈေးကို ဆိုင်က စစ်ပေးနိုင်ပါတယ်ရှင့်။");
+  const card=cards[0];
+  const price=(n:number)=>Number(n).toLocaleString("en-US")+" ကျပ်";
+  const starter=carrier===carriers[0] && /136\s*gb/i.test(card.description_en||"") && /30[- ]day/i.test(card.description_en||"");
+  return title+" နဲ့ "+carrier.name+" ကတ် တွဲဈေး စုစုပေါင်း "+price(Number(device.price)+Number(card.price))+" ပါရှင့်။\n"+
+    title+" — "+price(device.price)+"\n"+carrier.name+" — "+price(card.price)+
+    (starter?"\nကတ်မှာ 136GB ပါပြီး ရက် ၃၀ သုံးလို့ရပါတယ်။":"")+
+    (carrier===carriers[1]?"\nMytel ကတ်အတွက် သုံးမယ့်မြို့နယ်ကို အရင်စစ်ပေးရပါတယ်။":"")+
+    "\nhttps://unitshopmm.com/products/"+device.id+"\nhttps://unitshopmm.com/products/"+card.id;
+}

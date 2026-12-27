@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { loadCatalog } from "@/features/catalog/data";
-import { faq, productAnswer, shoppingAnswer, handoff, offerHelp } from "@/features/telegram/support";
+import { bundleAnswer, bundleQuery, faq, productAnswer, shoppingAnswer, handoff, offerHelp } from "@/features/telegram/support";
 
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { aiShopping, recent, similarIntro } from "@/features/telegram/assistant";
@@ -100,7 +100,8 @@ export async function POST(request: Request) {
     const followUp = context.history.length>0 && /သိန်း|သောင်း|အောက်|လောက်ပဲ|အဲ့ဒါ|အဲဒါ|ပထမ|ဒုတိယ|နှိုင်း|ဘယ်ဟာ|တခြား|[0-9၀-၉] *ယောက်/.test(question);
     const shopping = !photo && /ကားပေါ်|ခရီး|အိမ်မှာ|သယ်သုံး|အိတ်ဆောင်/.test(question) &&
       /ယောက်|သိန်း|သောင်း|ဘတ်ဂျက်|အားခံ|youtube/i.test(question);
-    let answer = photo ? undefined : faq(question, previous);
+    const bundle = photo ? undefined : bundleQuery(question, context.history, previous);
+    let answer = photo || bundle ? undefined : faq(question, previous);
     const consult = (shopping || followUp) && !/အာမခံ|ပို့|ငွေ|လိပ်စာ|လဲပေး|ကတ်|ကဒ်|သက်တမ်း|unlimited|mmqr|cod|လိုင်း|speed|ဘယ်နှ|နာရီ/i.test(question)
       && (!answer || /ဘယ်မော်ဒယ်|သယ်သုံးဖို့လား|သယ်ဆောင်/.test(answer));
     if (/^\/start(?: |$)|^\/help$/i.test(question) && !photo) {
@@ -120,6 +121,7 @@ export async function POST(request: Request) {
         });
         const catalog = await loadCatalog(client);
         catalog.products = catalog.products.filter(p => p.price > 0);
+        if (bundle) answer = bundleAnswer(bundle,catalog);
         const choice = question.match(/^ဈေးကြည့်ရန် .+ #(\d+)$/)?.[1];
         if (!photo && choice && previous.startsWith(similarIntro) &&
           previous.split("\n").includes("https://unitshopmm.com/products/"+choice)) {
@@ -127,7 +129,7 @@ export async function POST(request: Request) {
           if(item) answer=productAnswer(item.name_en,[item]);
         }
         if (!photo) answer = answer || shoppingAnswer(question, catalog, previous) || productAnswer(question, catalog.products);
-        if (consult || !answer || answer.endsWith("သယ်သုံးဖို့လား?") && !/စက်ရွေးပေး/.test(question) || answer.includes("ဆိုင်က စစ်ပေးစေချင်ရင်")) {
+        if (!bundle && (consult || !answer || answer.endsWith("သယ်သုံးဖို့လား?") && !/စက်ရွေးပေး/.test(question) || answer.includes("ဆိုင်က စစ်ပေးစေချင်ရင်"))) {
           answer = await aiShopping(db,eventKey,id,question,catalog,token,photo,context.history,faq) || answer;
         }
       } catch {
