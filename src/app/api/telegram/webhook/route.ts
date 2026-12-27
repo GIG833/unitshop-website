@@ -4,7 +4,7 @@ import { loadCatalog } from "@/features/catalog/data";
 import { faq, productAnswer, shoppingAnswer, handoff, offerHelp } from "@/features/telegram/support";
 
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { aiShopping } from "@/features/telegram/assistant";
+import { aiShopping, recent } from "@/features/telegram/assistant";
 
 type Message = {
   message_id: number;
@@ -28,9 +28,15 @@ export async function POST(request: Request) {
     return new Response(null, { status: 403 });
 
   const { message }: { message?: Message } = await request.json();
-  if (!message?.chat || message.from?.is_bot) return new Response(null);
-  const eventKey = message.chat.id + "/" + message.message_id;
   const db = process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.NEXT_PUBLIC_SUPABASE_URL ? createServerSupabaseClient() : null;
+  if (!message?.chat || message.from?.is_bot) {
+    // The signed deployment probe runs once per trial. No messages are sent.
+    if (!message && new URL(request.url).search === "" && new URL(request.url).hostname === "unitshopmm.com") {
+      await aiShopping(db,"trial-check-v1",0,"ဆိုင်ဘယ်နားမှာလဲ", {products:[],categories:[]},token,undefined,[],faq);
+    }
+    return new Response(null);
+  }
+  const eventKey = message.chat.id + "/" + message.message_id;
   let outcome: "answered" | "unanswered" | "handoff" = "answered";
 
   async function send(chat: number | string, text: string, prompt: boolean | string[][] = false) {
@@ -74,7 +80,8 @@ export async function POST(request: Request) {
       return new Response(null);
     }
     const reply = message.reply_to_message;
-    const previous = !reply?.forward_origin && String(reply?.from?.id) === token.split(":")[0] ? reply?.text || "" : "";
+    const context = await recent(db,id,eventKey).catch(()=>({last:"",history:[]}));
+    const previous = !reply?.forward_origin && String(reply?.from?.id) === token.split(":")[0] ? reply?.text || "" : context.last;
     const inquiry = handoff(question, previous);
     async function relayPhoto(fileId: string) {
       const response = await fetch("https://api.telegram.org/bot" + token + "/sendPhoto", {
@@ -90,7 +97,12 @@ export async function POST(request: Request) {
       await send(id, "မေးခွန်းကို ဆိုင်ဆီ ပို့ပေးထားပါပြီဗျ။ ဒီ Chat ထဲမှာ ပြန်လည်ဖြေကြားပေးပါမယ်။");
       return new Response(null);
     }
+    const followUp = context.history.length>0 && /သိန်း|သောင်း|အောက်|လောက်ပဲ|အဲ့ဒါ|အဲဒါ|ပထမ|ဒုတိယ|နှိုင်း|ဘယ်ဟာ|တခြား|[0-9၀-၉] *ယောက်/.test(question);
+    const shopping = !photo && /ကားပေါ်|ခရီး|အိမ်မှာ|သယ်သုံး|အိတ်ဆောင်/.test(question) &&
+      /ယောက်|သိန်း|သောင်း|ဘတ်ဂျက်|အားခံ|youtube/i.test(question);
     let answer = photo ? undefined : faq(question, previous);
+    const consult = (shopping || followUp) && !/အာမခံ|ပို့|ငွေ|လိပ်စာ|လဲပေး|ကတ်|ကဒ်|သက်တမ်း|unlimited|mmqr|cod|လိုင်း|speed|ဘယ်နှ|နာရီ/i.test(question)
+      && (!answer || /ဘယ်မော်ဒယ်|သယ်သုံးဖို့လား|သယ်ဆောင်/.test(answer));
     if (/^\/start(?: |$)|^\/help$/i.test(question) && !photo) {
       await send(id, "မင်္ဂလာပါဗျ။ စက်ပုံလေး ပို့ပြီး ဈေးမေးလို့ရပါတယ်။ အောက်ကနေလည်း နှိပ်ရွေးနိုင်ပါတယ်။",
         [["Router ဈေးပြပါ", "သယ်သုံးဖို့ WiFi"], ["WiFi ကတ်ဈေး", "Unlimited ကတ်ဈေး"], ["ဆိုင်လိပ်စာ", "ပို့ဆောင်ချိန်"], ["ဆိုင်ကိုမေးပေးပါ"]]);
@@ -101,16 +113,16 @@ export async function POST(request: Request) {
       if (learned.data) { await send(id, learned.data.answer); return new Response(null); }
     }
     const conversational = !answer;
-    if (!answer) {
+    if (!answer || consult) {
       try {
         const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
           auth: { persistSession: false, autoRefreshToken: false },
         });
         const catalog = await loadCatalog(client);
         catalog.products = catalog.products.filter(p => p.price > 0);
-        if (!photo) answer = shoppingAnswer(question, catalog, previous) || productAnswer(question, catalog.products);
-        if (!answer || answer.includes("ဆိုင်က စစ်ပေးစေချင်ရင်")) {
-          answer = await aiShopping(question, catalog, token, photo) || answer;
+        if (!photo) answer = answer || shoppingAnswer(question, catalog, previous) || productAnswer(question, catalog.products);
+        if (consult || !answer || answer.endsWith("သယ်သုံးဖို့လား?") && !/စက်ရွေးပေး/.test(question) || answer.includes("ဆိုင်က စစ်ပေးစေချင်ရင်")) {
+          answer = await aiShopping(db,eventKey,id,question,catalog,token,photo,context.history,faq) || answer;
         }
       } catch {
         answer = photo ? undefined : offerHelp(question, "ပစ္စည်းစာရင်းကို ခဏ ဖတ်မရသေးပါဘူးဗျ။");
@@ -134,3 +146,4 @@ export async function POST(request: Request) {
   }
   return new Response(null);
 }
+
