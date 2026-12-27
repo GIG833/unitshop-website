@@ -4,7 +4,7 @@ import { loadCatalog } from "@/features/catalog/data";
 import { faq, productAnswer, shoppingAnswer, handoff, offerHelp } from "@/features/telegram/support";
 
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { aiShopping, recent } from "@/features/telegram/assistant";
+import { aiShopping, recent, similarIntro } from "@/features/telegram/assistant";
 
 type Message = {
   message_id: number;
@@ -120,6 +120,12 @@ export async function POST(request: Request) {
         });
         const catalog = await loadCatalog(client);
         catalog.products = catalog.products.filter(p => p.price > 0);
+        const choice = question.match(/^ဈေးကြည့်ရန် .+ #(\d+)$/)?.[1];
+        if (!photo && choice && previous.startsWith(similarIntro) &&
+          previous.split("\n").includes("https://unitshopmm.com/products/"+choice)) {
+          const item=catalog.products.find(p=>p.is_active && p.id===Number(choice));
+          if(item) answer=productAnswer(item.name_en,[item]);
+        }
         if (!photo) answer = answer || shoppingAnswer(question, catalog, previous) || productAnswer(question, catalog.products);
         if (consult || !answer || answer.endsWith("သယ်သုံးဖို့လား?") && !/စက်ရွေးပေး/.test(question) || answer.includes("ဆိုင်က စစ်ပေးစေချင်ရင်")) {
           answer = await aiShopping(db,eventKey,id,question,catalog,token,photo,context.history,faq) || answer;
@@ -127,6 +133,12 @@ export async function POST(request: Request) {
       } catch {
         answer = photo ? undefined : offerHelp(question, "ပစ္စည်းစာရင်းကို ခဏ ဖတ်မရသေးပါဘူးဗျ။");
       }
+    }
+    if (photo && answer?.startsWith(similarIntro)) {
+      const links = [...answer.matchAll(/([^\n]+)\nhttps:\/\/unitshopmm\.com\/products\/(\d+)/g)];
+      const choices = links.map(([,name,product])=>["ဈေးကြည့်ရန် "+name.slice(0,16)+" #"+product]);
+      await send(id,answer,[...choices,["ဆိုင်ကိုမေးပေးပါ — WiFi စက် မော်ဒယ်ရွေးဖို့ ကူညီပေးပါ"]]);
+      return new Response(null);
     }
     if (photo && !answer) {
       outcome = "handoff";

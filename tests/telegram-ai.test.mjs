@@ -35,3 +35,23 @@ test("gateway is capped and fails closed", async t=>{
   assert.equal(await run(),undefined);
   assert.equal(mock.mock.callCount(),1);
 });
+test("unbranded LTE Powerbank box narrows by capacity and excludes accessories",()=>{
+  const box={model:"",label:"4G+ LTE POWERBANK LTE HotSpot WiFi 6 Wi-Fi Router 2.4&5.8G WIFI 10000 mAh"};
+  const rows=[
+    {id:4,name_en:"G4 PRO 4G WiFi6 Portable Router 10000mAh PowerBank"},
+    {id:44,name_en:"M212 Powerbank Mifi ( 10000 Mah )"},
+    {id:21,name_en:"Mini Power Bank 10000mAh"},
+    {id:7,name_en:"WiFi Power Bank Router 8000mAh"},
+    {id:10,name_en:"WiFi6 PowerBank 10000mAh",is_active:false}
+  ].map(p=>({is_active:true,price:1,...p}));
+  for(const model of ["","WiFi6","4G","unknown42"]){
+    const reply=renderPlan({...box,model},rows,true,faq);
+    assert.match(reply,/ဆင်တူ/);
+    assert.match(reply,/10,000mAh/);
+    assert.match(reply,/G4 PRO/);
+    assert.match(reply,/M212/);
+    assert.doesNotMatch(reply,/Mini Power|8000mAh|products\/10/);
+  }
+  assert.equal(renderPlan({label:"10000mAh power bank"},rows,true,faq),undefined);
+  assert.match(renderPlan({label:"WiFi 6 20,000mAh"},rows,true,faq),/Model/);
+});
