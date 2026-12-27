@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { aiShopping, contextAdvice, conversationReply, safeText, recent, renderPlan } from "../src/features/telegram/assistant.ts";
+import { indoorReply, aiShopping, contextAdvice, conversationReply, safeText, recent, renderPlan } from "../src/features/telegram/assistant.ts";
 import { faq } from "../src/features/telegram/support.ts";
 
 const products=[{id:8,name_en:"DNXT M20",price:220000,is_active:true},{id:9,name_en:"M27",price:100,is_active:false}];
@@ -72,4 +72,12 @@ test("Yankin follow-up gets advice and cannot loop on the township question",asy
   assert.equal(conversationReply({reply:"ဈေးက ၅ သိန်းပါ"},[],history,faq),undefined);
   assert.equal(conversationReply({reply:"အော်ဒါအတည်ပြုပြီးပါပြီ"},[],history,faq),undefined);
   assert.match(conversationReply({reply:"သယ်သုံးချင်ရင် ဒီစက်လေးကြည့်ပါရှင့်။",ids:[8]},products,history,faq),/220,000/);
+});
+test("Yankin indoor signal follow-up always has a concrete comparison",()=>{
+  const advice=contextAdvice("ရန်ကင်းပါ ။ အပြင်မှာလိုင်းကောင်းတယ် အိမ်ထဲမကောင်းတာ",[],"");
+  assert.match(advice,/ပြတင်းပေါက်/);
+  for(const s of [undefined,"ဘယ်မြို့နယ်မှာ သုံးမှာလဲ။","လိုင်းအားနည်းတတ်ပါတယ်။"])
+    assert.equal(indoorReply(s,advice),advice);
+  const useful="ရန်ကင်းမြို့နယ်မှာဆို ပြတင်းပေါက်နားမှာ စမ်းကြည့်ပါ။";
+  assert.equal(indoorReply(useful,advice),useful);
 });

@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   if (!message?.chat || message.from?.is_bot) {
     // The signed deployment probe runs once per trial. No messages are sent.
     if (!message && new URL(request.url).search === "" && new URL(request.url).hostname === "unitshopmm.com") {
-      await aiShopping(db,"dialogue-check-v1",0,"ရန်ကင်းပါ။ အပြင်မှာလိုင်းကောင်းတယ် အိမ်ထဲမကောင်းတာ",
+      await aiShopping(db,"dialogue-check-v2",0,"ရန်ကင်းပါ။ အပြင်မှာလိုင်းကောင်းတယ် အိမ်ထဲမကောင်းတာ",
         {products:[],categories:[]},token,undefined,["အိမ်ထဲမှာ လိုင်းသိပ်မကောင်းဘူး","asked ဘယ်မြို့နယ်မှာ သုံးမှာလဲရှင့်။"],faq);
     }
     return new Response(null);
