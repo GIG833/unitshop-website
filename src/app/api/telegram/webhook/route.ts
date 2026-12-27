@@ -4,7 +4,7 @@ import { loadCatalog } from "@/features/catalog/data";
 import { bundleAnswer, bundleQuery, faq, productAnswer, shoppingAnswer, handoff, offerHelp } from "@/features/telegram/support";
 
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { aiShopping, recent, similarIntro } from "@/features/telegram/assistant";
+import { aiShopping, contextAdvice, recent, similarIntro } from "@/features/telegram/assistant";
 
 type Message = {
   message_id: number;
@@ -32,7 +32,8 @@ export async function POST(request: Request) {
   if (!message?.chat || message.from?.is_bot) {
     // The signed deployment probe runs once per trial. No messages are sent.
     if (!message && new URL(request.url).search === "" && new URL(request.url).hostname === "unitshopmm.com") {
-      await aiShopping(db,"trial-check-v1",0,"ဆိုင်ဘယ်နားမှာလဲ", {products:[],categories:[]},token,undefined,[],faq);
+      await aiShopping(db,"dialogue-check-v1",0,"ရန်ကင်းပါ။ အပြင်မှာလိုင်းကောင်းတယ် အိမ်ထဲမကောင်းတာ",
+        {products:[],categories:[]},token,undefined,["အိမ်ထဲမှာ လိုင်းသိပ်မကောင်းဘူး","asked ဘယ်မြို့နယ်မှာ သုံးမှာလဲရှင့်။"],faq);
     }
     return new Response(null);
   }
@@ -97,13 +98,12 @@ export async function POST(request: Request) {
       await send(id, "မေးခွန်းကို ဆိုင်ဆီ ပို့ပေးထားပါပြီဗျ။ ဒီ Chat ထဲမှာ ပြန်လည်ဖြေကြားပေးပါမယ်။");
       return new Response(null);
     }
-    const followUp = context.history.length>0 && /သိန်း|သောင်း|အောက်|လောက်ပဲ|အဲ့ဒါ|အဲဒါ|ပထမ|ဒုတိယ|နှိုင်း|ဘယ်ဟာ|တခြား|[0-9၀-၉] *ယောက်/.test(question);
-    const shopping = !photo && /ကားပေါ်|ခရီး|အိမ်မှာ|သယ်သုံး|အိတ်ဆောင်/.test(question) &&
-      /ယောက်|သိန်း|သောင်း|ဘတ်ဂျက်|အားခံ|youtube/i.test(question);
     const bundle = photo ? undefined : bundleQuery(question, context.history, previous);
     let answer = photo || bundle ? undefined : faq(question, previous);
-    const consult = (shopping || followUp) && !/အာမခံ|ပို့|ငွေ|လိပ်စာ|လဲပေး|ကတ်|ကဒ်|သက်တမ်း|unlimited|mmqr|cod|လိုင်း|speed|ဘယ်နှ|နာရီ/i.test(question)
-      && (!answer || /ဘယ်မော်ဒယ်|သယ်သုံးဖို့လား|သယ်ဆောင်/.test(answer));
+    // Keep transactional answers and explicit menu choices deterministic.
+    const fixed = /အာမခံ|ငွေ|ပြန်လဲ|ပို့ခ|ပို့ဆောင်|ပို့ရင်|လိပ်စာ|သက်တမ်း|unlimited|mmqr|cod|ဘောက်ချာ|ဖုန်းနံပါတ်|ဆိုင်ဖွ|ဆိုင်ပိတ်|promotion|delivery|warranty|refund|address|^ဈေးကြည့်ရန်|^router ဈေးပြပါ$|^သယ်သုံးဖို့ wifi$|^wifi ကတ်ဈေး$|^hi$|^hello$|^မင်္ဂလာပါ$/i.test(question);
+    const advice = !photo && !fixed && !bundle ? contextAdvice(question,context.history,previous) : undefined;
+    const consult = !!photo || (!bundle && !fixed && !answer?.includes("ကတ်သီးသန့်ဈေး") && !answer?.includes("09780078055"));
     if (/^\/start(?: |$)|^\/help$/i.test(question) && !photo) {
       await send(id, "မင်္ဂလာပါဗျ။ စက်ပုံလေး ပို့ပြီး ဈေးမေးလို့ရပါတယ်။ အောက်ကနေလည်း နှိပ်ရွေးနိုင်ပါတယ်။",
         [["Router ဈေးပြပါ", "သယ်သုံးဖို့ WiFi"], ["WiFi ကတ်ဈေး", "Unlimited ကတ်ဈေး"], ["ဆိုင်လိပ်စာ", "ပို့ဆောင်ချိန်"], ["ဆိုင်ကိုမေးပေးပါ"]]);
@@ -113,7 +113,6 @@ export async function POST(request: Request) {
       const learned = await db.from("telegram_support_answers").select("answer").eq("question_key", questionKey).maybeSingle();
       if (learned.data) { await send(id, learned.data.answer); return new Response(null); }
     }
-    const conversational = !answer;
     if (!answer || consult) {
       try {
         const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
@@ -128,12 +127,15 @@ export async function POST(request: Request) {
           const item=catalog.products.find(p=>p.is_active && p.id===Number(choice));
           if(item) answer=productAnswer(item.name_en,[item]);
         }
-        if (!photo) answer = answer || shoppingAnswer(question, catalog, previous) || productAnswer(question, catalog.products);
-        if (!bundle && (consult || !answer || answer.endsWith("သယ်သုံးဖို့လား?") && !/စက်ရွေးပေး/.test(question) || answer.includes("ဆိုင်က စစ်ပေးစေချင်ရင်"))) {
-          answer = await aiShopping(db,eventKey,id,question,catalog,token,photo,context.history,faq) || answer;
+        if (consult) {
+          const replyText = await aiShopping(db,eventKey,id,question,catalog,token,photo,[...context.history],faq);
+          if (replyText && replyText!==previous && !(advice && /ဘယ်မြို့နယ်/.test(replyText))) {
+            answer=replyText;
+          } else if (advice) answer=advice;
         }
+        if (!photo) answer = answer || shoppingAnswer(question, catalog, previous) || productAnswer(question, catalog.products);
       } catch {
-        answer = photo ? undefined : offerHelp(question, "ပစ္စည်းစာရင်းကို ခဏ ဖတ်မရသေးပါဘူးဗျ။");
+        answer = photo ? undefined : advice || answer || offerHelp(question, "ပစ္စည်းစာရင်းကို ခဏ ဖတ်မရသေးပါဘူးဗျ။");
       }
     }
     if (photo && answer?.startsWith(similarIntro)) {
@@ -155,7 +157,7 @@ export async function POST(request: Request) {
     } else if (answer.endsWith("သယ်သုံးဖို့လား?")) {
       await send(id, answer, [["အိမ်သုံးဖို့", "သယ်သုံးဖို့"]]);
     } else {
-      await send(id, answer, conversational);
+      await send(id, answer);
     }
   }
   return new Response(null);
