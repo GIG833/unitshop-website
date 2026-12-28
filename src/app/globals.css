@@ -2487,3 +2487,10 @@ html[lang="my"] .promotion-banner h3 { letter-spacing: 0; line-height: 1.5; }
 @media (max-width: 345px) {
   .catalogue-header .brand > span:last-child { display: none; }
 }
+
+.shop-messenger { display:inline-flex; align-items:center; padding:6px 10px; border:1px solid currentColor; border-radius:7px; color:inherit; font-weight:700; }
+.catalogue-service-note:has(.shop-messenger) { flex-wrap:wrap; }
+.shop-visit { align-self:start; padding-top:12px; border-top:1px solid #dce4ee; }
+.shop-visit h3 { margin-bottom:10px; }
+.shop-visit details { padding:8px 0; }
+.shop-visit summary { cursor:pointer; font-weight:600; }

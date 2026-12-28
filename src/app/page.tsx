@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = { robots: {index:true, follow:true}, alternates:{canonical:"https://unitshopmm.com/"} };
 import { Storefront } from "@/components/storefront";
 import { isHolidaySeason } from "@/features/storefront/holiday-season";
 export default async function Home({

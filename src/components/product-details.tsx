@@ -20,12 +20,14 @@ type ProductState =
 export function ProductDetails({
   id,
   initialLocale,
+  initialProduct,
 }: {
   id: string;
   initialLocale: Locale;
+  initialProduct: Product | null;
 }) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
-  const [state, setState] = useState<ProductState>({ status: "loading" });
+  const [state, setState] = useState<ProductState>(initialProduct ? {status:"ready", product:initialProduct} : {status:"error"});
   const [request, setRequest] = useState(0);
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const t = dictionaries[locale];
@@ -34,6 +36,7 @@ export function ProductDetails({
     document.documentElement.lang = locale;
   }, [locale]);
   useEffect(() => {
+    if (request === 0) return;
     let active = true;
     async function initialize() {
       try {
@@ -153,6 +156,9 @@ export function ProductDetails({
                   productId={product.id}
                   locale={locale}
                 />
+                <a className="text-link" href="https://m.me/unitshop409" target="_blank" rel="noopener noreferrer">
+                  {locale === "my" ? "Messenger မှာ မေးရန်" : "Ask on Messenger"}
+                </a>
                 <section aria-labelledby="description-heading">
                   <h2 id="description-heading">{t.description}</h2>
                   <p className="product-description">

@@ -215,6 +215,7 @@ export function Storefront({
             <div className="catalogue-service-note">
               <span aria-hidden="true" className="catalogue-service-dot" />
               {pageCopy.serviceNote}
+              <a href="https://m.me/unitshop409" className="shop-messenger" target="_blank" rel="noopener noreferrer">{locale === "my" ? "Messenger မှာ မေးရန်" : "Ask on Messenger"}</a>
             </div>
           </div>
           <div role="search">
@@ -304,6 +305,17 @@ export function Storefront({
             <h2>{t.aboutTitle}</h2>
           </div>
           <p>{t.aboutBody}</p>
+          <div className="shop-visit">
+            <h3>{locale === "my" ? "ဆိုင်သို့ လာရောက်ရန်" : "Visit the shop"}</h3>
+            <p>{locale === "my" ? "GIG Company၊ အမှတ် 7A၊ အောင်ဇေယျ ၈ လမ်း၊ သုဝဏ္ဏဈေးအနီး၊ သင်္ဃန်းကျွန်း၊ ရန်ကုန်။" : "GIG Company, No. 7A, Aung Zeya 8th Street, near Thuwunna Market, Thingangyun, Yangon."}</p>
+            <p>{locale === "my" ? "ဆိုင်ဖွင့်ချိန် · နံနက် ၉:၃၀ မှ ညနေ ၅:၃၀" : "Shop hours · 9:30 am to 5:30 pm"}</p>
+            <a className="text-link" href="https://www.google.com/maps/search/?api=1&query=16.8287080,96.2102567">{locale === "my" ? "မြေပုံ ကြည့်ရန်" : "View map"}</a>
+          </div>
+          <div className="shop-visit">
+            <h3>{locale === "my" ? "အမေးများသော မေးခွန်းများ" : "Frequently asked questions"}</h3>
+            <details><summary>{locale === "my" ? "ပစ္စည်း ဘယ်နှရက်အတွင်း ရောက်မလဲ။" : "How long does delivery take?"}</summary><p>{locale === "my" ? "ရန်ကုန်မြို့တွင်း ၂–၃ ရက်၊ နယ်သို့ ၂–၄ ရက်ခန့် ကြာပါတယ်။ အိမ်အရောက် ငွေချေစနစ် (COD) ရပါတယ်။" : "Allow 2–3 days in Yangon and 2–4 days elsewhere. Cash on delivery is available."}</p></details>
+            <details><summary>{locale === "my" ? "အာမခံနဲ့ လဲလှယ်ပေးပုံကို သိချင်ပါတယ်။" : "How does warranty service work?"}</summary><p>{locale === "my" ? "အာမခံကာလအတွင်း အသုံးပြုသူကြောင့် မဟုတ်တဲ့ စက်ချို့ယွင်းမှုကို ပြင်ပေးပါတယ်။ ပြင်မရပါက လဲပေးပါတယ်။ ငွေပြန်အမ်းခြင်း မရှိပါ။ မော်ဒယ်အလိုက် အာမခံကာလကို ဆိုင်မှာ မေးမြန်းနိုင်ပါတယ်။" : "During the warranty period we repair eligible faults and replace the item if it cannot be repaired. Customer-caused damage is excluded. No refunds. Ask us about the warranty period for your model."}</p></details>
+          </div>
         </section>
       </main>
       <footer className="footer">

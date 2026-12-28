@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { deliverOrderAlert } from "@/features/order-alerts/deliver.mjs";
+import { after, NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -205,6 +206,12 @@ export async function POST(request: NextRequest) {
       return fail("Unable to create order", 400);
     }
 
+    if (Number.isSafeInteger(receipt?.order_id)) {
+      after(async () => {
+        try { await deliverOrderAlert(receipt.order_id); }
+        catch { console.warn("Order alert pending scheduled retry"); }
+      });
+    }
     const response = NextResponse.json(
       { success: true, receipt },
       { status: 201, headers: { "Cache-Control": "no-store" } },
