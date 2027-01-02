@@ -1,5 +1,4 @@
 "use client";
-import "./holiday-catalogue.css";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Brand } from "./brand";
@@ -23,10 +22,8 @@ function MenuIcon({ open }: { open: boolean }) {
 }
 export function Storefront({
   initialLocale = "en",
-  showHoliday = false,
 }: {
   initialLocale?: Locale;
-  showHoliday?: boolean;
 }) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -73,14 +70,14 @@ export function Storefront({
     searchHint: "MiFi၊ Router၊ WiFi Card အမည်ဖြင့် ရှာပါ",
     clear: "ရှာဖွေမှု ရှင်းရန်",
     serviceNote: "COD နဲ့ MMQR ဖြင့် မှာယူနိုင်ပါသည်",
-    catalogueTitle: "ပစ္စည်းများ",
+    catalogueTitle: "UnitShop ပစ္စည်းစာရင်း",
     count: "ခု တွေ့ရှိ",
   } : {
     searchLabel: "Find a product",
     searchHint: "Search MiFi, routers, WiFi cards...",
     clear: "Clear search",
     serviceNote: "Order with COD or MMQR",
-    catalogueTitle: "Shop products",
+    catalogueTitle: "UnitShop Catalogue",
     count: "results",
   };
   useEffect(() => {
@@ -142,7 +139,7 @@ export function Storefront({
               )}
             </Link>
             <a className="header-chat" href="https://t.me/UnitShopMMBot" target="_blank" rel="noopener noreferrer">
-              {locale === "my" ? "ဆိုင်ကိုမေးရန်" : "Chat with us"}
+              Telegram
             </a>
             <div
               className="language-switch"
@@ -207,11 +204,10 @@ export function Storefront({
           </nav>
         )}
       </header>
-      <main id="main" className={showHoliday ? "catalogue-home holiday-catalogue" : "catalogue-home"}>
+      <main id="main" className="catalogue-home">
         <section className="catalogue-intro container" aria-labelledby="hero-title">
           <div className="catalogue-intro-copy">
-            <h1 id="hero-title">{showHoliday ? <span lang="en">Merry Christmas</span> : pageCopy.catalogueTitle}</h1>
-            {showHoliday && <span className="holiday-ornaments" aria-hidden="true"><i /><i /></span>}
+            <h1 id="hero-title">{pageCopy.catalogueTitle}</h1>
             <div className="catalogue-service-note">
               <span aria-hidden="true" className="catalogue-service-dot" />
               {pageCopy.serviceNote}
